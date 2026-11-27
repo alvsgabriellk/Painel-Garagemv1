@@ -224,3 +224,119 @@ button.button:disabled { opacity: .6; cursor: wait; }
 .em-breve h2 { margin: 4px 0 0; font-size: 19px; color: var(--verde-escuro); }
 .em-breve p { margin: 0 0 8px; color: #5d6b69; font-size: 14px; line-height: 1.6; }
 .em-breve .button { text-decoration: none; padding: 11px 18px; }
+
+/* ==========================================================
+   Telas: Impostos, Pneus, Óleo & correia, Sinistros,
+   Relatórios e Planos
+========================================================== */
+
+.row-actions.wrap { flex-wrap: wrap; white-space: normal; }
+.form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.card p.muted { margin: 0 0 8px; }
+select, textarea { font: inherit; }
+.field select { width: 100%; }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.card-head { gap: 8px; flex-wrap: wrap; }
+.button { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.button[disabled] { opacity: .6; cursor: not-allowed; }
+.button.perigo.armado { background: #c0392b; color: #fff; border-color: #c0392b; }
+.card .button + .button { margin-left: 0; }
+
+/* barra de progresso com estados */
+.progress-fill.atencao { background: var(--ambar); }
+.progress-fill.alerta { background: var(--vermelho); }
+.kv-list > div { gap: 12px; }
+
+/* Impostos */
+.imposto { display: flex; flex-direction: column; gap: 12px; }
+.imposto .comprovante { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #e7ece8; padding-top: 12px; }
+.imposto .comprovante .card-head { margin: 0; }
+
+/* Pneus */
+.pneus-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pneu-card { border: 1px solid #e1e8e4; border-radius: 12px; padding: 14px; background: #fbfdfc; display: flex; flex-direction: column; gap: 10px; }
+.pneu-card[data-pneu="Estepe"] { grid-column: 1 / -1; }
+.pneu-card .card-head { margin: 0; }
+.pneu-card h3 { margin: 0; font-size: 15px; color: var(--verde-escuro); }
+.pneu-dados { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.pneu-dados .kv-list { width: 100%; }
+.pneu-form { display: flex; flex-direction: column; gap: 10px; }
+
+/* Sinistros */
+.sinistros-lista { display: flex; flex-direction: column; gap: 14px; }
+.sinistro { display: flex; flex-direction: column; gap: 12px; }
+.sinistro .card-head { margin: 0; }
+.sinistro-descricao { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; color: #3e4852; font-size: 14px; }
+.fotos { display: flex; flex-wrap: wrap; gap: 8px; }
+.foto-mini { width: 84px; height: 84px; padding: 0; border: 1px solid #d9e2dd; border-radius: 10px; overflow: hidden; background: #eef2ef; cursor: zoom-in; }
+.foto-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto-mini.erro::after { content: "sem foto"; font-size: 11px; color: #818a91; }
+
+.lightbox { position: fixed; inset: 0; z-index: 10000; background: rgba(8, 20, 20, .88); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.lightbox img { max-width: 100%; max-height: 100%; border-radius: 10px; box-shadow: 0 10px 40px rgba(0, 0, 0, .5); }
+.lightbox-fechar { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: #17232d; font-size: 26px; line-height: 1; cursor: pointer; }
+
+/* Relatórios */
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid #d3ddd8; background: #fff; font: 600 13px "Segoe UI", Arial, sans-serif; color: #3e4852; cursor: pointer; }
+.seg-btn:hover { border-color: var(--verde); }
+.seg-btn.ativo { background: var(--verde); border-color: var(--verde); color: #fff; }
+.filters-row { margin-top: 12px; align-items: flex-end; }
+.chart-col { min-width: 0; }
+.chart-value { white-space: nowrap; }
+.tipo-linha { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; }
+.tipo-topo { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+.por-tipo { display: flex; flex-direction: column; }
+
+/* Planos */
+.plano-atual { margin-bottom: 14px; }
+.plano-atual.alerta { border-left: 4px solid var(--vermelho); }
+.plans-grid { margin-bottom: 14px; }
+.plan-card { display: flex; flex-direction: column; gap: 8px; }
+.plan-card ul { flex: 1; }
+.plan-card .button { width: 100%; margin-top: 6px; }
+
+/* Tabelas viram cartões no celular */
+@media (max-width: 640px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .pneus-grid { grid-template-columns: 1fr; }
+  .pneu-card[data-pneu="Estepe"] { grid-column: auto; }
+  .page-head-row { flex-wrap: wrap; gap: 10px; }
+  .page-head-row > .button, .page-head-row > .row-actions { width: 100%; }
+  .page-head-row > .button { justify-content: center; }
+  .seg-btn { flex: 1 1 auto; text-align: center; }
+  .chart { gap: 6px; padding-left: 4px; padding-right: 4px; }
+  .chart-value { font-size: 9px; }
+  .filters-row { display: grid; grid-template-columns: 1fr 1fr; }
+  .filters-row .button { grid-column: 1 / -1; }
+  .row-actions.wrap > * { flex: 1 1 auto; }
+  .row-actions.wrap > span { display: contents; }
+  .row-actions.wrap .button { width: 100%; }
+
+  .table-cards { min-width: 0; }
+  .table-cards thead { display: none; }
+  .table-cards, .table-cards tbody, .table-cards tr, .table-cards td { display: block; width: 100%; }
+  .table-cards tr { border: 1px solid #e1e8e4; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; background: #fbfdfc; }
+  .table-cards td { display: flex; justify-content: space-between; gap: 12px; border: 0 !important; padding: 5px 0; text-align: right; }
+  .table-cards td::before { content: attr(data-rotulo); color: #818a91; font-size: 12px; text-align: left; }
+}
+@media (min-width: 641px) and (max-width: 1000px) {
+  .pneus-grid { gap: 10px; }
+}
+
+/* Impressão (Relatórios) */
+@media print {
+  .sidebar, .topbar, .sem-impressao, .menu-toggle, .menu-fundo, #painel-toasts { display: none !important; }
+  body, :root { background: #fff !important; }
+  .app { display: block; }
+  .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+}
+
+/* ajustes finos */
+.card > .stat { display: block; }
+.card > .stat + .small, .card > .stat + a.small { display: block; margin-top: 6px; }
+.card > .kv-list + .button, .card > .progress-track + .kv-list { margin-top: 12px; }
+.card > .progress-track { margin: 6px 0 4px; }
+.plano-atual .stat { display: block; }
+.plano-atual .progress-track { margin-top: 14px; }
+.card > .stat[data-campo="custo-km"] { font-size: 26px; }

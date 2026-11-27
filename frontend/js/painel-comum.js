@@ -334,7 +334,7 @@
   function nivelDoImposto(status) {
     const s = semAcento(status);
     if (/(nao pago|pend|atras|venc|aberto|debito)/.test(s)) return "alerta";
-    if (/(pago|quitad|em dia|regular|ok)/.test(s)) return "ok";
+    if (/(pago|quitad|em dia|regular|isent|ok)/.test(s)) return "ok";
     return "atencao";
   }
 
@@ -350,12 +350,12 @@
             texto: e.faltam === 0 ? `Vence agora. ${verbo}.` : `Passou ${formatarKm(-e.faltam)} km do prazo. ${verbo}.` }
         : { id, nivel: "atencao", link, titulo: `${nomeItem} se aproximando`, texto: `Faltam ${formatarKm(e.faltam)} km.` });
     };
-    adicionarKm("oleo", v.oleo, "Troca de óleo", "manutencoes.html", "Registre a troca em Manutenções");
-    adicionarKm("correia", v.correia, "Troca da correia dentada", "manutencoes.html", "Registre a troca em Manutenções");
+    adicionarKm("oleo", v.oleo, "Troca de óleo", "oleo-correia.html", "Registre a troca em Manutenções");
+    adicionarKm("correia", v.correia, "Troca da correia dentada", "oleo-correia.html", "Registre a troca em Manutenções");
 
     const imposto = (id, nome, dados) => {
       if (nivelDoImposto((dados || {}).status) === "alerta") {
-        itens.push({ id, nivel: "alerta", link: "visao-geral.html", titulo: `${nome} pendente`, texto: `Situação: ${dados.status}.` });
+        itens.push({ id, nivel: "alerta", link: "impostos.html", titulo: `${nome} pendente`, texto: `Situação: ${dados.status}.` });
       }
     };
     imposto("licenciamento", "Licenciamento", v.licenciamento);
@@ -443,6 +443,83 @@
     app.append(fundo);
   }
 
+
+  // ---------- Download de arquivos protegidos (foto, B.O., comprovante) ----------
+  // Essas rotas exigem o header Authorization, então <img src> / <a href> não funcionam:
+  // buscamos o arquivo com fetch, viramos um "blob" e abrimos/baixamos a partir dele.
+  // Devolve { ok, blob, tipo, status, erro }. Nunca lança erro.
+  async function buscarBlob(caminho) {
+    const headers = {};
+    const token = ler("token");
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const controlador = new AbortController();
+    const timer = setTimeout(() => controlador.abort(), TIMEOUT_MS);
+    try {
+      const r = await fetch(`${API_BASE}${caminho}`, { headers, signal: controlador.signal });
+      if (r.status === 401 || r.status === 422) { irParaLogin(); return { ok: false, status: r.status, sessaoExpirada: true }; }
+      if (!r.ok) {
+        let dados = {};
+        try { dados = await r.json(); } catch {}
+        return { ok: false, status: r.status, erro: mensagemDeErro({ status: r.status, dados }) };
+      }
+      const blob = await r.blob();
+      return { ok: true, status: r.status, blob, tipo: blob.type || r.headers.get("Content-Type") || "" };
+    } catch (e) {
+      return { ok: false, status: 0, erro: e.name === "AbortError" ? "O servidor demorou demais para responder." : "Não foi possível conectar ao servidor." };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function baixarBlob(blob, nome) {
+    const url = URL.createObjectURL(blob);
+    const a = el("a", { href: url, download: nome, hidden: true });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  // Mostra uma imagem em tela cheia (lightbox) sem abrir popup.
+  function mostrarImagem(blob, legenda) {
+    const url = URL.createObjectURL(blob);
+    const fechar = () => { URL.revokeObjectURL(url); fundo.remove(); document.removeEventListener("keydown", tecla); };
+    const tecla = (e) => { if (e.key === "Escape") fechar(); };
+    const fundo = el("div", { class: "lightbox", role: "dialog", "aria-modal": "true", "aria-label": legenda || "Imagem" },
+      el("button", { type: "button", class: "lightbox-fechar", "aria-label": "Fechar", text: "×", onclick: fechar }),
+      el("img", { src: url, alt: legenda || "" }));
+    fundo.addEventListener("click", (e) => { if (e.target === fundo) fechar(); });
+    document.addEventListener("keydown", tecla);
+    document.body.append(fundo);
+  }
+
+  // Busca e abre: imagem -> lightbox; PDF e outros -> baixa o arquivo.
+  async function abrirArquivo(caminho, nomeBase = "arquivo") {
+    const r = await buscarBlob(caminho);
+    if (!r.ok) { if (!r.sessaoExpirada) toast(r.erro || "Não foi possível abrir o arquivo.", "erro"); return false; }
+    if (/^image\//.test(r.tipo)) { mostrarImagem(r.blob, nomeBase); return true; }
+    const ext = /pdf/.test(r.tipo) ? ".pdf" : "";
+    baixarBlob(r.blob, nomeBase + ext);
+    return true;
+  }
+
+  // Confere AAAA-MM-DD de verdade (rejeita 2026-02-31). A API devolve 500 em datas ruins.
+  function dataValida(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+    if (!m) return false;
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return d.getFullYear() === Number(m[1]) && d.getMonth() === Number(m[2]) - 1 && d.getDate() === Number(m[3]);
+  }
+
+  // Tabelas viram "cartões" no celular: copia o texto do <th> para data-rotulo de cada <td>.
+  function rotularTabela(tabela) {
+    if (!tabela) return;
+    const cab = [...tabela.querySelectorAll("thead th")].map((t) => t.textContent.trim());
+    tabela.querySelectorAll("tbody tr").forEach((tr) => {
+      [...tr.children].forEach((td, i) => { if (cab[i]) td.setAttribute("data-rotulo", cab[i]); });
+    });
+  }
+
   // Chame no início de cada página. Devolve null se o usuário precisou ir para o login;
   // senão { veiculo, veiculos, erro }.
   async function carregarContexto({ avisarErro = true } = {}) {
@@ -486,5 +563,6 @@
     formatarMoeda, formatarKm, formatarData, hojeISO, somarDias, lerNumero, semAcento,
     obterUsuario, veiculoIdSalvo, salvarVeiculoId,
     preencherSaudacao, preencherSidebar, carregarContexto, exigirVeiculo,
+    buscarBlob, baixarBlob, mostrarImagem, abrirArquivo, dataValida, rotularTabela, paraISO,
   };
 })();

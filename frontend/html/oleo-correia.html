@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -9,7 +8,7 @@
     <link rel="stylesheet" href="../css/painel.css">
 </head>
 <body>
-    
+
     <div class="app">
 
         <aside class="sidebar">
@@ -21,14 +20,14 @@
                 <div class="vehicle-plate"></div>
             </div>
 
-            <nav class="nav">
+            <nav class="nav" aria-label="Menu principal">
 
                 <span class="nav-label">Veículo</span>
 
                 <a class="nav-item" href="visao-geral.html">Visão geral</a>
                 <a class="nav-item" href="meu-carro.html">Meu carro</a>
                 <a class="nav-item" href="manutencoes.html">Manutenções</a>
-                <a class="nav-item active" href="oleo-correia.html">Óleo &amp; correia</a>
+                <a class="nav-item active" href="oleo-correia.html" aria-current="page">Óleo &amp; correia</a>
                 <a class="nav-item" href="pneus.html">Pneus</a>
                 <a class="nav-item" href="impostos.html">Impostos</a>
                 <a class="nav-item" href="sinistros.html">Sinistros</a>
@@ -61,18 +60,70 @@
             <div class="content">
 
                 <section class="page">
-                <header class="page-head">
-                    <h1>Óleo & correia</h1>
-                    <p>Histórico e próximos prazos de troca de óleo e da correia dentada.</p>
-                </header>
-                <article class="card em-breve">
-                    <div class="em-breve-icone" aria-hidden="true">🛢️</div>
-                    <span class="badge badge-amber">Em breve</span>
-                    <h2>Estamos preparando esta área</h2>
-                    <p>A tela de óleo & correia ainda está em desenvolvimento e chega nas próximas versões da plataforma. Enquanto isso, você já pode usar a Visão geral, o Meu carro e as Manutenções.</p>
-                    <a class="button" href="visao-geral.html">Voltar para a Visão geral</a>
-                </article>
-            </section>
+                    <header class="page-head">
+                        <h1>Óleo &amp; correia</h1>
+                        <p>Quanto falta para a próxima troca, calculado pelo km do seu carro.</p>
+                    </header>
+
+                    <div class="notice notice-info" data-aviso-geral hidden></div>
+
+                    <div class="grid-2">
+                    <article class="card" data-card="oleo">
+                        <div class="card-head"><h2>Óleo do motor</h2><span class="badge badge-neutral" data-campo="badge">—</span></div>
+                        <p class="muted">Troca de óleo e filtro.</p>
+                        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Desgaste do óleo do motor"><div class="progress-fill" data-campo="barra" style="width:0"></div></div>
+                        <div class="kv-list">
+                            <div><span>Última troca</span><strong data-campo="ultima">—</strong></div>
+                            <div><span>Intervalo</span><strong data-campo="intervalo">—</strong></div>
+                            <div><span>Próxima troca</span><strong data-campo="proxima">—</strong></div>
+                            <div><span>Faltam</span><strong data-campo="faltam">—</strong></div>
+                            <div><span>Tipo de óleo</span><strong data-campo="tipo">—</strong></div>
+                        </div>
+                        <a class="button" href="manutencoes.html?tipo=Troca%20de%20%C3%B3leo#formulario-manutencao">Registrar troca</a>
+                    </article>
+                    <article class="card" data-card="correia">
+                        <div class="card-head"><h2>Correia dentada</h2><span class="badge badge-neutral" data-campo="badge">—</span></div>
+                        <p class="muted">Se rompe, pode danificar o motor. Não passe do prazo.</p>
+                        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Desgaste do correia dentada"><div class="progress-fill" data-campo="barra" style="width:0"></div></div>
+                        <div class="kv-list">
+                            <div><span>Última troca</span><strong data-campo="ultima">—</strong></div>
+                            <div><span>Intervalo</span><strong data-campo="intervalo">—</strong></div>
+                            <div><span>Próxima troca</span><strong data-campo="proxima">—</strong></div>
+                            <div><span>Faltam</span><strong data-campo="faltam">—</strong></div>
+                        </div>
+                        <a class="button" href="manutencoes.html?tipo=Troca%20da%20correia%20dentada#formulario-manutencao">Registrar troca</a>
+                    </article>
+                    </div>
+
+                    <article class="card">
+                        <div class="card-head"><h2>Ajustar intervalos</h2><span class="small">Use o que o manual do seu carro recomenda.</span></div>
+                        <form class="form-grid" data-form="intervalos" novalidate>
+                            <label class="field"><span class="field-label">Tipo de óleo</span>
+                                <select name="oleo_tipo">
+                                    <option value="Mineral">Mineral</option>
+                                    <option value="Semissintético">Semissintético</option>
+                                    <option value="Sintético">Sintético</option>
+                                </select></label>
+                            <label class="field"><span class="field-label">Intervalo do óleo (km)</span>
+                                <input name="oleo_intervalo" inputmode="numeric" placeholder="10000"></label>
+                            <label class="field"><span class="field-label">Intervalo da correia (km)</span>
+                                <input name="correia_intervalo" inputmode="numeric" placeholder="60000"></label>
+                            <div data-message class="notice" role="alert" hidden></div>
+                            <div class="form-actions span-2"><button type="submit" class="button">Salvar intervalos</button></div>
+                        </form>
+                    </article>
+
+                    <article class="card">
+                        <div class="card-head"><h2>Histórico de trocas</h2><span class="small">Vem das suas manutenções.</span></div>
+                        <div class="table-wrap">
+                            <table class="table table-cards">
+                                <thead><tr><th>Data</th><th>Item</th><th>Tipo</th><th>Km</th><th>Oficina</th><th>Valor</th></tr></thead>
+                                <tbody data-lista="historico"></tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state" data-vazio hidden>Nenhuma troca de óleo ou correia registrada ainda.</div>
+                    </article>
+                </section>
 
             </div>
 
@@ -81,8 +132,8 @@
     </div>
 
     <script src="../js/sessao.js"></script>
-<script src="../js/painel-comum.js"></script>
-    <script src="../js/em-breve.js"></script>
+    <script src="../js/painel-comum.js"></script>
+    <script src="../js/oleo-correia.js"></script>
 
 </body>
 </html>
