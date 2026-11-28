@@ -1,8 +1,9 @@
-from flask import request, jsonify, send_from_directory, current_app
+from flask import request, jsonify, send_from_directory, current_app, Response
 from flask_jwt_extended import jwt_required
 from ocr import extrair_dados_crlv
 from routes import veiculo_bp
-from ocr.crlv_stub import OCRIndisponivelError
+from services import exportar_relatorio
+from ocr import OCRIndisponivelError
 from controllers import (
     veiculo_dados,
     veiculos_lista,
@@ -41,6 +42,8 @@ def ocr_crlv():
     try:
         dados_extraidos = extrair_dados_crlv(arquivo)
         return jsonify({"dados": dados_extraidos}), 200
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
     except OCRIndisponivelError as e:
         # 501 = "Not Implemented". O front vai tratar esse status caindo
         # de volta pro preenchimento manual do formulário, sem travar o usuário.
@@ -148,7 +151,7 @@ def baixar_comprovante(veiculo_id, tipo_imposto):
     if not caminho:
         return jsonify({"error": "Comprovante não encontrado"}), 404
 
-    return send_from_directory(current_app.config["UPLOAD_FOLDER"], caminho)
+    return send_from_directory(current_app.config["UPLOAD_FOLDER"], caminho.replace("\\", "/"))  # aceita registros antigos salvos com "\\"
 
 
 @veiculo_bp.route("/<int:veiculo_id>/sinistros/<int:sinistro_id>/fotos", methods=["POST"])
@@ -166,7 +169,7 @@ def baixar_foto_sinistro(veiculo_id, sinistro_id, foto_id):
     if not caminho:
         return jsonify({"error": "Foto não encontrada"}), 404
 
-    return send_from_directory(current_app.config["UPLOAD_FOLDER"], caminho)
+    return send_from_directory(current_app.config["UPLOAD_FOLDER"], caminho.replace("\\", "/"))  # aceita registros antigos salvos com "\\"
 
 
 @veiculo_bp.route("/<int:veiculo_id>/sinistros/<int:sinistro_id>/bo", methods=["POST"])
@@ -184,4 +187,21 @@ def baixar_bo_sinistro(veiculo_id, sinistro_id):
     if not caminho:
         return jsonify({"error": "Boletim de ocorrência não encontrado"}), 404
 
-    return send_from_directory(current_app.config["UPLOAD_FOLDER"], caminho)
+    return send_from_directory(current_app.config["UPLOAD_FOLDER"], caminho.replace("\\", "/"))  # aceita registros antigos salvos com "\\"
+
+
+
+@veiculo_bp.route("/<int:veiculo_id>/relatorio/exportar", methods=["GET"])
+@jwt_required()
+def exportar(veiculo_id):
+    """formato = csv | xlsx | pdf | pdf-completo (cada um exige um recurso do plano)"""
+    resultado, status = exportar_relatorio(
+        veiculo_id, request.args.get("formato", ""), request.args.get("de"), request.args.get("ate")
+    )
+    if status != 200:
+        return jsonify(resultado), status
+    conteudo, mime, nome = resultado
+    return Response(conteudo, mimetype=mime, headers={
+        "Content-Disposition": f'attachment; filename="{nome}"',
+        "Access-Control-Expose-Headers": "Content-Disposition",
+    })

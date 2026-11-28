@@ -3,6 +3,7 @@
 
 //  Configuração 
 // Assume que o blueprint está registrado com url_prefix="/auth".
+// Local (Live Server) usa a API local; hospedado usa a do Render. Não precisa mais editar na mão.
 const EM_DESENVOLVIMENTO = ["localhost", "127.0.0.1"].includes(location.hostname);
 const API_URL = (EM_DESENVOLVIMENTO ? "http://127.0.0.1:5000" : "https://painel-garagemvm.onrender.com") + "/auth";
 const PAGINA_APOS_LOGIN = "../../html/visao-geral.html"; // (o login usa Sessao.irParaPainel(), que volta pra última página)

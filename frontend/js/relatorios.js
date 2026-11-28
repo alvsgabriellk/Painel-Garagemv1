@@ -3,11 +3,13 @@
 //
 // HTML esperado (veja relatorios.html): [data-periodos] com botões [data-periodo="mes|3m|6m|ano|custom"],
 //   <form data-form="periodo"> (inputs de e ate), [data-campo="total" | "quantidade" | "custo-km" | "grafico" | "periodo-texto"],
-//   [data-lista="por-tipo"], [data-acao="exportar-csv" | "imprimir"].
+//   [data-lista="por-tipo"], [data-menu-exportar] com botões [data-formato], [data-acao="imprimir"].
 //
 // Rotas usadas:
 //   GET /veiculos/<id>/relatorio?de=AAAA-MM-DD&ate=AAAA-MM-DD   -> total, quantidade, grafico por mês, custo por km
-//   GET /manutencoes?veiculo_id=<id>                            -> usada para "por tipo" e para o CSV (filtrada aqui no front)
+//   GET /manutencoes?veiculo_id=<id>                            -> usada para "por tipo" (filtrada aqui no front)
+//   GET /veiculos/<id>/relatorio/exportar?formato=csv|xlsx|pdf|pdf-completo&de&ate  -> arquivo (exige plano)
+//   GET /planos/status                                           -> recursos_liberados
 
 (async () => {
   const P = window.GaragemPainel;
@@ -161,27 +163,55 @@
     });
   }
 
-  // ---------- CSV e impressão ----------
-  const celula = (v) => {
-    let t = String(v ?? "");
-    if (/^[=+\-@]/.test(t)) t = `'${t}`;            // evita que o Excel execute fórmulas
-    return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
-  };
+  // ---------- baixar / imprimir (depende do plano) ----------
+  // A API diz o que o plano libera em /planos/status -> recursos_liberados. Quem decide de verdade é a API:
+  // mesmo que alguém destrave o botão no navegador, o servidor responde 403.
+  const EXTENSAO = { csv: "csv", xlsx: "xlsx", pdf: "pdf", "pdf-completo": "pdf" };
+  const RECURSO = { csv: "exportar_csv", xlsx: "exportar_xlsx", pdf: "exportar_pdf", "pdf-completo": "exportar_pdf_completo" };
+  const menu = document.querySelector("[data-menu-exportar]");
+  const botaoImprimir = document.querySelector('[data-acao="imprimir"]');
+  let liberados = null;   // null = ainda não sabemos (não trava nada; a API confere)
 
-  document.querySelector('[data-acao="exportar-csv"]').addEventListener("click", async () => {
-    if (!periodoAtual || !(await carregarHistorico())) return;
-    const itens = doPeriodo(manutencoesTodas, periodoAtual).sort((a, b) => a.data_manutencao.localeCompare(b.data_manutencao));
-    if (!itens.length) return P.toast("Não há manutenções neste período para exportar.", "info");
-    const linhas = [["Data", "Tipo", "Oficina", "Km", "Valor (R$)", "Garantia (dias)"]];
-    itens.forEach((m) => linhas.push([
-      P.formatarData(m.data_manutencao), m.tipo_manutencao, m.oficina, m.km_manutencao,
-      (Number(m.valor) || 0).toFixed(2).replace(".", ","), m.garantia_dias || 0,
-    ]));
-    const csv = "﻿" + linhas.map((l) => l.map(celula).join(";")).join("\r\n");
-    P.baixarBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), `relatorio-${veiculo.placa || "veiculo"}-${periodoAtual.de}_a_${periodoAtual.ate}.csv`);
+  const st = await P.chamarApi("/planos/status");
+  if (st.ok && Array.isArray(st.dados.recursos_liberados)) liberados = new Set(st.dados.recursos_liberados);
+
+  const liberado = (recurso) => liberados === null || liberados.has(recurso);
+  function marcarBloqueios() {
+    document.querySelectorAll("[data-formato]").forEach((b) => {
+      const trava = !liberado(RECURSO[b.dataset.formato]);
+      b.classList.toggle("bloqueado", trava);
+      const selo = b.querySelector(".selo");
+      if (selo) selo.hidden = !trava;
+      b.setAttribute("aria-label", `${b.querySelector("strong").textContent}${trava ? `, disponível a partir do plano ${b.dataset.plano}` : ""}`);
+    });
+    if (botaoImprimir) botaoImprimir.classList.toggle("bloqueado", !liberado("imprimir_relatorio"));
+  }
+  marcarBloqueios();
+
+  function avisoPlano(plano) {
+    P.toast(`Disponível a partir do plano ${plano}. Veja a página Planos.`, "info", 6000);
+  }
+
+  document.querySelectorAll("[data-formato]").forEach((b) => b.addEventListener("click", async () => {
+    const formato = b.dataset.formato;
+    if (menu) menu.open = false;
+    if (!liberado(RECURSO[formato])) return avisoPlano(b.dataset.plano);
+    if (!periodoAtual) return;
+    P.toast("Gerando arquivo…", "info", 2500);
+    const r = await P.buscarBlob(`/veiculos/${veiculo.id}/relatorio/exportar?formato=${formato}&de=${periodoAtual.de}&ate=${periodoAtual.ate}`);
+    if (r.sessaoExpirada) return;
+    if (!r.ok) return P.toast(r.erro || "Não foi possível gerar o arquivo.", "erro");
+    const base = formato === "pdf-completo" ? "relatorio-completo" : "relatorio";
+    P.baixarBlob(r.blob, `${base}-${veiculo.placa || "veiculo"}-${periodoAtual.de}_a_${periodoAtual.ate}.${EXTENSAO[formato]}`);
+  }));
+
+  document.addEventListener("click", (e) => { if (menu && menu.open && !menu.contains(e.target)) menu.open = false; });
+
+  botaoImprimir.addEventListener("click", () => {
+    if (!liberado("imprimir_relatorio")) return avisoPlano("Pro");
+    texto("titulo-impressao", `Relatório de manutenção — ${veiculo.marca_modelo || ""} ${veiculo.ano_modelo || ""} · ${veiculo.placa || ""}`);
+    window.print();
   });
-
-  document.querySelector('[data-acao="imprimir"]').addEventListener("click", () => window.print());
 
   marcarBotao("6m");
   carregar(intervalo("6m"));

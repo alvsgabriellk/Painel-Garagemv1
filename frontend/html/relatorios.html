@@ -66,12 +66,22 @@
                             <p>Quanto você gastou com manutenção, mês a mês.</p>
                         </div>
                         <div class="row-actions wrap sem-impressao">
-                            <button type="button" class="button secondary" data-acao="exportar-csv">Baixar CSV</button>
+                            <details class="menu-exportar" data-menu-exportar>
+                                <summary class="button secondary">Baixar relatório ▾</summary>
+                                <div class="menu-exportar-lista">
+                                    <button type="button" data-formato="csv" data-plano="Pro"><strong>CSV</strong><span>Tabela simples, abre no Excel</span><em class="selo">Pro</em></button>
+                                    <button type="button" data-formato="xlsx" data-plano="Pro"><strong>Planilha (Excel)</strong><span>Abas, totais e gráficos</span><em class="selo">Pro</em></button>
+                                    <button type="button" data-formato="pdf" data-plano="Pro"><strong>PDF</strong><span>Resumo e tabela de manutenções</span><em class="selo">Pro</em></button>
+                                    <button type="button" data-formato="pdf-completo" data-plano="Premium"><strong>PDF completo</strong><span>Com gráficos e análise por serviço</span><em class="selo">Premium</em></button>
+                                </div>
+                            </details>
                             <button type="button" class="button secondary" data-acao="imprimir">Imprimir</button>
                         </div>
-                    </header>
+                        </header>
 
                     <div class="notice notice-info" data-aviso-geral hidden></div>
+
+                    <div class="so-impressao"><h2 data-campo="titulo-impressao">Relatório de manutenção</h2></div>
 
                     <article class="card sem-impressao">
                         <div class="seg" role="group" aria-label="Período" data-periodos>

@@ -46,7 +46,8 @@ PLANOS_INFO = [
             "Até 5 veículos",
             "Tudo do Básico",
             "Notificações por e-mail, WhatsApp e SMS",
-            "Relatórios em CSV e PDF",
+            "Relatórios em CSV, planilha (Excel) e PDF",
+            "Imprimir relatórios",
             "Assistente com IA",
         ],
     },
@@ -58,7 +59,8 @@ PLANOS_INFO = [
         "recursos": [
             "Até 10 veículos",
             "Tudo do Pro",
-            "Relatórios detalhados e comparativo entre veículos",
+            "PDF completo com gráficos e análise por serviço",
+            "Comparativo entre veículos",
             "Projeção de gastos do ano",
             "Relatório para venda do carro",
             "Valor de mercado pela tabela FIPE",
@@ -68,6 +70,34 @@ PLANOS_INFO = [
         ],
     },
 ]
+
+
+# Recursos liberados por plano. O teste grátis (30 dias) libera TUDO; depois que acaba, nada.
+RECURSOS_PRO = {"exportar_csv", "exportar_xlsx", "exportar_pdf", "imprimir_relatorio"}
+RECURSOS_PREMIUM = RECURSOS_PRO | {"exportar_pdf_completo"}
+RECURSOS_POR_PLANO = {
+    "free": RECURSOS_PREMIUM,   # durante o teste
+    "basico": set(),
+    "pro": RECURSOS_PRO,
+    "premium": RECURSOS_PREMIUM,
+}
+
+# Mensagem mostrada quando o plano não inclui o recurso
+PLANO_MINIMO = {
+    "exportar_csv": "Pro", "exportar_xlsx": "Pro", "exportar_pdf": "Pro", "imprimir_relatorio": "Pro",
+    "exportar_pdf_completo": "Premium",
+}
+
+
+def recursos_do_usuario(usuario):
+    plano = normalizar_plano(usuario.plano)
+    if plano == "free" and trial_expirado(usuario):
+        return set()
+    return RECURSOS_POR_PLANO.get(plano, set())
+
+
+def plano_tem(usuario, recurso):
+    return recurso in recursos_do_usuario(usuario)
 
 
 def normalizar_plano(plano):
@@ -88,6 +118,7 @@ def status_plano(usuario):
         "limite_veiculos": limite_de_veiculos(usuario.plano),
         "trial_expirado": trial_expirado(usuario),
         "dias_restantes_trial": dias_restantes_trial(usuario),
+        "recursos_liberados": sorted(recursos_do_usuario(usuario)),
     }, 200
 
 

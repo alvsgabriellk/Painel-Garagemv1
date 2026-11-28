@@ -50,3 +50,4 @@ from .sinistro_service import (
 
 from .relatorio_service import relatorio_gerar
 from .plano_service import listar_planos, fazer_upgrade, status_plano
+from .exportacao_service import exportar_relatorio

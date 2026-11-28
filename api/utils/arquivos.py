@@ -33,4 +33,5 @@ def salvar_arquivo(file_storage, subpasta):
     caminho_absoluto = os.path.join(pasta_destino, nome_unico)
     file_storage.save(caminho_absoluto)
 
-    return os.path.join(subpasta, nome_unico)  # caminho relativo, salvo no banco
+    # Sempre com "/" (no Windows, os.path.join usa "\" e o Flask recusa esse caminho ao servir o arquivo)
+    return f"{subpasta}/{nome_unico}".replace("\\", "/")  # caminho relativo, salvo no banco
