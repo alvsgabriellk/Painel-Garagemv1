@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -9,7 +8,7 @@
     <link rel="stylesheet" href="../css/painel.css">
 </head>
 <body>
-    
+
     <div class="app">
 
         <aside class="sidebar">
@@ -21,7 +20,7 @@
                 <div class="vehicle-plate"></div>
             </div>
 
-            <nav class="nav">
+            <nav class="nav" aria-label="Menu principal">
 
                 <span class="nav-label">Veículo</span>
 
@@ -29,7 +28,7 @@
                 <a class="nav-item" href="meu-carro.html">Meu carro</a>
                 <a class="nav-item" href="manutencoes.html">Manutenções</a>
                 <a class="nav-item" href="oleo-correia.html">Óleo &amp; correia</a>
-                <a class="nav-item active" href="pneus.html">Pneus</a>
+                <a class="nav-item active" href="pneus.html" aria-current="page">Pneus</a>
                 <a class="nav-item" href="impostos.html">Impostos</a>
                 <a class="nav-item" href="sinistros.html">Sinistros</a>
                 <a class="nav-item" href="relatorios.html">Relatórios</a>
@@ -61,18 +60,31 @@
             <div class="content">
 
                 <section class="page">
-                <header class="page-head">
-                    <h1>Pneus</h1>
-                    <p>Idade, trocas e alinhamento de cada pneu do seu carro.</p>
-                </header>
-                <article class="card em-breve">
-                    <div class="em-breve-icone" aria-hidden="true">🛞</div>
-                    <span class="badge badge-amber">Em breve</span>
-                    <h2>Estamos preparando esta área</h2>
-                    <p>A tela de pneus ainda está em desenvolvimento e chega nas próximas versões da plataforma. Enquanto isso, você já pode usar a Visão geral, o Meu carro e as Manutenções.</p>
-                    <a class="button" href="visao-geral.html">Voltar para a Visão geral</a>
-                </article>
-            </section>
+                    <header class="page-head-row">
+                        <div>
+                            <h1>Pneus</h1>
+                            <p>Marca e data de troca de cada pneu, mais o alinhamento.</p>
+                        </div>
+                        <a class="button" href="manutencoes.html?tipo=Troca%20de%20pneus#formulario-manutencao">Registrar troca de pneus</a>
+                    </header>
+
+                    <div class="grid-3">
+                        <article class="card"><div class="card-head"><h2>Pneu mais antigo</h2></div><strong class="stat" data-campo="mais-antigo">—</strong><span class="small" data-campo="mais-antigo-obs"></span></article>
+                        <article class="card"><div class="card-head"><h2>Precisam de atenção</h2></div><strong class="stat" data-campo="atencao">—</strong><span class="small">pneus com 4 anos ou mais</span></article>
+                        <article class="card" data-card="alinhamento">
+                            <div class="card-head"><h2>Alinhamento</h2><span class="badge badge-neutral" data-campo="alinhamento-status">—</span></div>
+                            <strong class="stat" data-campo="alinhamento-data">—</strong>
+                            <a class="small" href="manutencoes.html?tipo=Alinhamento%20e%20balanceamento#formulario-manutencao">Registrar alinhamento</a>
+                        </article>
+                    </div>
+
+                    <div class="notice notice-info" data-aviso-geral hidden></div>
+
+                    <article class="card">
+                        <div class="card-head"><h2>Cada pneu</h2><span class="small">Pneus costumam durar de 4 a 5 anos, mesmo com pouco uso.</span></div>
+                        <div class="pneus-grid" data-lista="pneus"></div>
+                    </article>
+                </section>
 
             </div>
 
@@ -81,8 +93,8 @@
     </div>
 
     <script src="../js/sessao.js"></script>
-<script src="../js/painel-comum.js"></script>
-    <script src="../js/em-breve.js"></script>
+    <script src="../js/painel-comum.js"></script>
+    <script src="../js/pneus.js"></script>
 
 </body>
 </html>
