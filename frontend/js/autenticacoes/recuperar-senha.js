@@ -31,22 +31,36 @@ formEsqueci.addEventListener("submit", async (evento) => {
     resp.dados.msg || "Se esse e-mail estiver cadastrado, enviamos as instruções.",
     "sucesso"
   );
+
+  // facilita o passo 2: já preenche o e-mail e leva o foco para o código
+  const campoEmailReset = document.querySelector(".reset-form [name='email']");
+  if (campoEmailReset) campoEmailReset.value = email;
+  const campoCodigo = document.querySelector(".reset-form [name='codigo']");
+  if (campoCodigo) campoCodigo.focus();
 });
 
-// ---------- 2) Trocar a senha com o código ----------
+// ---------- 2) Trocar a senha com o código de 6 dígitos ----------
 const formReset = document.querySelector(".reset-form");
 const avisoReset = obterAviso(formReset);
 const botaoReset = formReset.querySelector('button[type="submit"]');
+const campoCodigoReset = formReset.elements.codigo;
+
+// aceita colar "482 913" ou "482-913": fica só com os números (máx. 6)
+campoCodigoReset.addEventListener("input", () => {
+  campoCodigoReset.value = campoCodigoReset.value.replace(/\D/g, "").slice(0, 6);
+});
 
 formReset.addEventListener("submit", async (evento) => {
   evento.preventDefault();
   esconderAviso(avisoReset);
 
-  const token = formReset.elements.token.value.trim();
+  const email = formReset.elements.email.value.trim();
+  const codigo = formReset.elements.codigo.value.replace(/\D/g, "");
   const novaSenha = formReset.elements.nova_senha.value;
 
   const erroLocal =
-    (!token ? "Cole o código recebido por e-mail." : null) ||
+    validarEmail(email) ||
+    (codigo.length !== 6 ? "O código tem 6 números." : null) ||
     validarSenha(novaSenha);
   if (erroLocal) {
     mostrarAviso(avisoReset, erroLocal);
@@ -54,14 +68,13 @@ formReset.addEventListener("submit", async (evento) => {
   }
 
   definirCarregando(botaoReset, true, "Alterando...");
-  // O token vai na URL (rota /resetar-senha/<token>); a nova senha vai no corpo
-  const resp = await chamarApi(`/resetar-senha/${encodeURIComponent(token)}`, {
-    corpo: { nova_senha: novaSenha },
+  const resp = await chamarApi("/resetar-senha", {
+    corpo: { email, codigo, nova_senha: novaSenha },
   });
   definirCarregando(botaoReset, false);
 
   if (!resp.ok) {
-    // 400 "Token inválido ou expirado", 404 "Usuário não encontrado"
+    // 400 "Código inválido ou expirado" / "Muitas tentativas erradas"
     mostrarAviso(avisoReset, mensagemDeErro(resp));
     return;
   }

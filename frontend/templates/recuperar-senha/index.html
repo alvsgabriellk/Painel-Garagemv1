@@ -19,8 +19,9 @@
       </form>
       <form class="form-stack reset-form" action="/auth/resetar-senha" method="post">
         <h2>Já recebeu o código?</h2>
-        <label class="field"><span>Código recebido</span><input name="token" autocomplete="one-time-code" required></label>
-        <label class="field"><span>Nova senha</span><input name="nova_senha" type="password" minlength="6" autocomplete="new-password" required></label>
+        <label class="field"><span>E-mail</span><input name="email" type="email" autocomplete="email" required></label>
+        <label class="field"><span>Código de 6 dígitos</span><input name="codigo" class="code-input" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="one-time-code" placeholder="000000" required></label>
+        <label class="field"><span>Nova senha</span><input name="nova_senha" type="password" minlength="6" maxlength="20" autocomplete="new-password" required></label>
         <button class="btn btn-secondary" type="submit">Alterar senha</button>
       </form>
       <div class="auth-links"><a class="text-link" href="../login/">Voltar ao login</a></div>
