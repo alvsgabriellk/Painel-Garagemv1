@@ -340,3 +340,7 @@ select, textarea { font: inherit; }
 .plano-atual .stat { display: block; }
 .plano-atual .progress-track { margin-top: 14px; }
 .card > .stat[data-campo="custo-km"] { font-size: 26px; }
+
+.plan-card { position: relative; }
+.plan-card .plan-tag { position: absolute; top: 12px; right: 12px; }
+.plan-card.plan-active { outline: 2px solid var(--verde); }

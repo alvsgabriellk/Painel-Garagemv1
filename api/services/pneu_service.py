@@ -34,7 +34,10 @@ def pneu_atualizar(veiculo_id, pneu_id, dados):
 
     if "data_troca" in dados:
         from datetime import datetime
-        pneu.data_troca = datetime.strptime(dados["data_troca"], "%Y-%m-%d").date() if dados["data_troca"] else None
+        try:
+            pneu.data_troca = datetime.strptime(dados["data_troca"], "%Y-%m-%d").date() if dados["data_troca"] else None
+        except (ValueError, TypeError):
+            return {"error": "Data inválida. Use o formato AAAA-MM-DD"}, 400
 
     db.session.commit()
 

@@ -21,7 +21,7 @@ def sinistro_dados(veiculo_id, dados):
 
 
 def sinistros_lista(veiculo_id):
-    return sinistros_lista(veiculo_id)
+    return sinistros_listar(veiculo_id)
 
 
 def sinistro_remover(veiculo_id, sinistro_id):

@@ -1,49 +1,81 @@
-# from pagamentos import processar_pagamento
 from services.acesso_service import dias_restantes_trial, trial_expirado
+
+# Planos: free (teste de 30 dias), basico, pro, premium.
+# "plus" era o nome antigo do "pro": continua valendo para quem já tem esse valor salvo no banco.
+PLANOS_ANTIGOS = {"plus": "pro"}
 
 LIMITES_POR_PLANO = {
     "free": 1,
     "basico": 2,
-    "plus": 5,
-    "premium": None,  # None = ilimitado
+    "pro": 5,
+    "premium": 10,
 }
 
+# preco = valor mensal em reais (número). O front formata como "R$ 34,90/mês".
 PLANOS_INFO = [
     {
         "id": "free",
         "nome": "Grátis (30 dias)",
-        "preco": "R$ 0,00",
+        "preco": 0,
         "limite_veiculos": 1,
-        "recursos": ["1 veículo", "Alertas de óleo e correia", "Notificações por e-mail"],
+        "recursos": [
+            "1 veículo",
+            "Todas as telas durante o teste",
+            "Alertas dentro da plataforma",
+        ],
     },
     {
         "id": "basico",
         "nome": "Básico",
-        "preco": "A definir",
+        "preco": 34.90,
         "limite_veiculos": 2,
-        "recursos": ["Cadastro com OCR do CRLV", "Alertas de óleo e correia", "Histórico de manutenções"],
+        "recursos": [
+            "Até 2 veículos",
+            "Cadastro com OCR do CRLV",
+            "Alertas de óleo, correia e impostos na plataforma",
+            "Histórico de manutenções, pneus e sinistros",
+        ],
     },
     {
-        "id": "plus",
-        "nome": "Plus",
-        "preco": "A definir",
+        "id": "pro",
+        "nome": "Pro",
+        "preco": 59.90,
+        "destaque": True,
         "limite_veiculos": 5,
-        "recursos": ["Tudo do Básico", "Relatórios exportáveis em PDF", "Lembretes por e-mail e WhatsApp"],
+        "recursos": [
+            "Até 5 veículos",
+            "Tudo do Básico",
+            "Notificações por e-mail, WhatsApp e SMS",
+            "Relatórios em CSV e PDF",
+            "Assistente com IA",
+        ],
     },
     {
         "id": "premium",
         "nome": "Premium",
-        "preco": "A definir",
-        "limite_veiculos": None,
-        "recursos": ["Tudo do Plus", "Gestão de frota (vários motoristas)", "Suporte prioritário"],
+        "preco": 99.90,
+        "limite_veiculos": 10,
+        "recursos": [
+            "Até 10 veículos",
+            "Tudo do Pro",
+            "Relatórios detalhados e comparativo entre veículos",
+            "Projeção de gastos do ano",
+            "Relatório para venda do carro",
+            "Valor de mercado pela tabela FIPE",
+            "Compartilhar veículo com outro motorista",
+            "Mais espaço para anexos",
+            "Assistente com IA ampliado",
+        ],
     },
 ]
-# NOTA: os preços de basico/plus/premium ainda não foram definidos -- só o plano
-# "free" tem preço certo (R$ 0). Ajuste PLANOS_INFO assim que isso for decidido.
+
+
+def normalizar_plano(plano):
+    return PLANOS_ANTIGOS.get(plano, plano)
 
 
 def limite_de_veiculos(plano):
-    return LIMITES_POR_PLANO.get(plano, LIMITES_POR_PLANO["free"])
+    return LIMITES_POR_PLANO.get(normalizar_plano(plano), LIMITES_POR_PLANO["free"])
 
 
 def listar_planos():
@@ -52,7 +84,7 @@ def listar_planos():
 
 def status_plano(usuario):
     return {
-        "plano": usuario.plano,
+        "plano": normalizar_plano(usuario.plano),
         "limite_veiculos": limite_de_veiculos(usuario.plano),
         "trial_expirado": trial_expirado(usuario),
         "dias_restantes_trial": dias_restantes_trial(usuario),
@@ -63,13 +95,6 @@ def fazer_upgrade(usuario, novo_plano):
     if novo_plano not in LIMITES_POR_PLANO or novo_plano == "free":
         return {"error": "Plano inválido"}, 400
 
-    sucesso, mensagem = "ola" #processar_pagamento(usuario, novo_plano)
-
-    if not sucesso:
-        return {"error": mensagem}, 402
-
-    from database import db
-    usuario.plano = novo_plano
-    db.session.commit()
-
-    return {"msg": f"Plano alterado para {novo_plano}! ({mensagem})", "plano": novo_plano}, 200
+    # TODO: quando o pagamento existir, chamar o provedor aqui e só então trocar o plano.
+    # Enquanto isso NÃO trocamos o plano (senão qualquer um ganharia plano pago de graça).
+    return {"error": "Pagamento ainda não disponível. Em breve você poderá assinar por aqui."}, 501

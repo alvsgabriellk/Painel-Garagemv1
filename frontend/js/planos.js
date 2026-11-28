@@ -104,9 +104,9 @@
     }
 
     return P.el("article", { class: `plan-card${ativo ? " plan-active" : ""}`, "data-plano": p.id },
+      p.destaque ? P.el("span", { class: "badge badge-amber plan-tag", text: "Mais popular" }) : null,
       P.el("h2", { text: p.nome }),
       P.el("div", { class: "plan-price", text: precoTexto(p.preco) }),
-      P.el("p", { class: "small", text: `${limiteTexto(p.limite_veiculos)} ${p.limite_veiculos === 1 ? "veículo" : "veículos"}` }),
       P.el("ul", {}, (p.recursos || []).map((r) => P.el("li", { text: r }))),
       botao);
   }

@@ -22,7 +22,7 @@
 
   const form = document.querySelector('[data-form="perfil"]');
   const CAMPOS = ["nome", "cpf", "cnh", "telefone", "endereco"];
-  const ROTULO_PLANO = { free: "Grátis (30 dias)", basico: "Básico", plus: "Plus", premium: "Premium" };
+  const ROTULO_PLANO = { free: "Grátis (30 dias)", basico: "Básico", pro: "Pro", plus: "Pro", premium: "Premium" };
   let perfil = null;
 
   // ---------- máscaras (só visuais; o que vai para a API é o que está no campo) ----------
