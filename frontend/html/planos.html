@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -9,7 +8,7 @@
     <link rel="stylesheet" href="../css/painel.css">
 </head>
 <body>
-    
+
     <div class="app">
 
         <aside class="sidebar">
@@ -21,7 +20,7 @@
                 <div class="vehicle-plate"></div>
             </div>
 
-            <nav class="nav">
+            <nav class="nav" aria-label="Menu principal">
 
                 <span class="nav-label">Veículo</span>
 
@@ -39,7 +38,7 @@
                 <span class="nav-label">Conta</span>
 
                 <a class="nav-item" href="perfil-motorista.html">Perfil do motorista</a>
-                <a class="nav-item active" href="planos.html">Planos</a>
+                <a class="nav-item active" href="planos.html" aria-current="page">Planos</a>
 
             </nav>
 
@@ -61,18 +60,26 @@
             <div class="content">
 
                 <section class="page">
-                <header class="page-head">
-                    <h1>Planos</h1>
-                    <p>Comparação de planos e upgrade da sua conta.</p>
-                </header>
-                <article class="card em-breve">
-                    <div class="em-breve-icone" aria-hidden="true">💳</div>
-                    <span class="badge badge-amber">Em breve</span>
-                    <h2>Estamos preparando esta área</h2>
-                    <p>A tela de planos ainda está em desenvolvimento e chega nas próximas versões da plataforma. Enquanto isso, você já pode usar a Visão geral, o Meu carro e as Manutenções.</p>
-                    <a class="button" href="visao-geral.html">Voltar para a Visão geral</a>
-                </article>
-            </section>
+                    <header class="page-head">
+                        <h1>Planos</h1>
+                        <p>Veja seu plano atual e o que cada opção oferece.</p>
+                    </header>
+
+                    <div class="notice notice-info" data-aviso-geral hidden></div>
+
+                    <article class="card plano-atual" data-card="plano-atual">
+                        <div class="card-head"><h2>Seu plano</h2><span class="badge badge-teal" data-campo="plano-nome">—</span></div>
+                        <div class="grid-3">
+                            <div><span class="muted">Veículos</span><strong class="stat" data-campo="uso-veiculos">—</strong></div>
+                            <div><span class="muted">Período de teste</span><strong class="stat" data-campo="trial">—</strong></div>
+                            <div><span class="muted">Situação</span><strong class="stat" data-campo="situacao">—</strong></div>
+                        </div>
+                        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Uso do limite de veículos"><div class="progress-fill teal" data-campo="barra-uso" style="width:0"></div></div>
+                    </article>
+
+                    <div class="plans-grid" data-lista="planos"></div>
+                    <div data-message class="notice" role="alert" hidden></div>
+                </section>
 
             </div>
 
@@ -81,8 +88,8 @@
     </div>
 
     <script src="../js/sessao.js"></script>
-<script src="../js/painel-comum.js"></script>
-    <script src="../js/em-breve.js"></script>
+    <script src="../js/painel-comum.js"></script>
+    <script src="../js/planos.js"></script>
 
 </body>
 </html>
