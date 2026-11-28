@@ -5,6 +5,7 @@ from flask_jwt_extended import JWTManager
 
 from database import db
 from utils import mail
+from utils.migracao_simples import garantir_colunas
 from config import DesenvolvimentoConfig, ProducaoConfig
 from routes import auth_bp, veiculo_bp, plano_bp, manutencao_bp, perfil_bp
 
@@ -42,6 +43,7 @@ def criando_app():
 
     with app.app_context():
         db.create_all()
+        garantir_colunas(db)
 
     return app
 

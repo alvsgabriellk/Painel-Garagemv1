@@ -29,21 +29,20 @@ def enviar_email_confirmacao(usuario):
     )
 
     
-def enviar_email_recuperacao(usuario):
-    token = gerar_token(usuario.email, salt="recuperar-senha")
-
+def enviar_email_recuperacao(usuario, codigo, validade_min=15):
     corpo = f"""Olá, {usuario.nome}!
 
-    Copie o token abaixo e volte à página de recuperação de senha para criar uma nova senha:
-    {token}
+    Seu código para criar uma nova senha é:
 
-    Esse token expira em 1 hora.
+    {codigo}
 
-    Se você não solicitou isso, ignore este e-mail.
+    Digite esse código na página de recuperação de senha. Ele vale por {validade_min} minutos e só pode ser usado uma vez.
+
+    Se você não solicitou isso, ignore este e-mail: sua senha continua a mesma.
     """
 
     enviar_email(
         destinatario=usuario.email,
-        assunto="Recuperação de senha",
+        assunto="Seu código de recuperação de senha",
         corpo=corpo
     )

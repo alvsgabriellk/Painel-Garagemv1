@@ -31,8 +31,8 @@ def esqueci_senha():
     resposta, status = esqueci_senha_dados(dados)
     return jsonify(resposta), status
 
-@auth_bp.route("/resetar-senha/<token>", methods=["POST"])
-def resetar_senha(token):
+@auth_bp.route("/resetar-senha", methods=["POST"])
+def resetar_senha():
     dados = request.get_json(silent=True) or {}
-    resposta, status = resetar_senha_dados(token, dados)
+    resposta, status = resetar_senha_dados(dados)
     return jsonify(resposta), status

@@ -1,8 +1,12 @@
-from database import db, Usuario
+from database import db, Usuario, CodigoRecuperacao
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from flask_jwt_extended import create_access_token
-from datetime import datetime
+import hmac
+import hashlib
+import secrets
+from datetime import datetime, timedelta
+from flask import current_app
 from utils import (
     gerar_senha_hash, 
     verificar_senha_hash, 
@@ -76,32 +80,80 @@ def confirmar_email_usuario(token):
 
     return {"msg": "E-mail confirmado com sucesso!"}, 200
 
+# ---------- recuperação de senha com código de 6 dígitos ----------
+CODIGO_VALIDADE_MIN = 15      # o código vale por 15 minutos
+CODIGO_MAX_TENTATIVAS = 5     # errou 5 vezes: o código é descartado e precisa pedir outro
+CODIGO_INTERVALO_S = 60       # não envia outro código antes de 60 s (evita spam de e-mail)
+MSG_CODIGO_INVALIDO = "Código inválido ou expirado. Confira o código ou peça um novo."
+
+
+def _hash_codigo(usuario_id, codigo):
+    chave = (current_app.config.get("KEY_API") or "").encode()
+    return hmac.new(chave, f"{usuario_id}:{codigo}".encode(), hashlib.sha256).hexdigest()
+
+
 def solicitar_recuperacao_senha(email):
+    email = (email or "").strip()
     usuario = db.session.execute(
-        select(Usuario).where(
-            Usuario.email == email
-        )
+        select(Usuario).where(Usuario.email == email)
     ).scalar_one_or_none()
 
-    # email nao revelado para fins de segurança LGPD do usuario
-    
-    if usuario:
-        enviar_email_recuperacao(usuario)
+    # a resposta é sempre a mesma, exista o e-mail ou não (LGPD / não revela quem tem conta)
+    resposta = {"msg": "Se esse e-mail estiver cadastrado, enviamos um código de 6 dígitos."}, 200
+    if not usuario or not usuario.ativo:
+        return resposta
 
-    return {"msg": "Se esse e-mail estiver cadastrado, enviamos as instruções de recuperação."}, 200
+    agora = datetime.utcnow()
+    existente = db.session.execute(
+        select(CodigoRecuperacao).where(CodigoRecuperacao.usuario_id == usuario.id)
+    ).scalars().all()
+    if any((agora - c.criado_em).total_seconds() < CODIGO_INTERVALO_S for c in existente):
+        return resposta  # acabou de enviar; o usuário só precisa esperar o e-mail chegar
 
-def redefinir_senha(token, nova_senha):
-    email = validar_token(token, salt="recuperar-senha")
+    for c in existente:
+        db.session.delete(c)
 
-    if not email:
-        return {"error": "Token inválido ou expirado"}, 400
-
-    usuario = db.session.execute(select(Usuario).where(Usuario.email == email)).scalar_one_or_none()
-
-    if not usuario:
-        return {"error": "Usuário não encontrado"}, 404
-
-    usuario.senha = gerar_senha_hash(nova_senha)
+    codigo = f"{secrets.randbelow(10 ** 6):06d}"
+    db.session.add(CodigoRecuperacao(
+        usuario_id=usuario.id,
+        codigo_hash=_hash_codigo(usuario.id, codigo),
+        expira_em=agora + timedelta(minutes=CODIGO_VALIDADE_MIN),
+    ))
     db.session.commit()
 
+    enviar_email_recuperacao(usuario, codigo, CODIGO_VALIDADE_MIN)
+    return resposta
+
+
+def redefinir_senha(email, codigo, nova_senha):
+    email = (email or "").strip()
+    usuario = db.session.execute(
+        select(Usuario).where(Usuario.email == email)
+    ).scalar_one_or_none()
+    if not usuario:
+        return {"error": MSG_CODIGO_INVALIDO}, 400
+
+    registro = db.session.execute(
+        select(CodigoRecuperacao).where(CodigoRecuperacao.usuario_id == usuario.id)
+    ).scalars().first()
+    if not registro:
+        return {"error": MSG_CODIGO_INVALIDO}, 400
+
+    if registro.expira_em < datetime.utcnow():
+        db.session.delete(registro)
+        db.session.commit()
+        return {"error": MSG_CODIGO_INVALIDO}, 400
+
+    if not hmac.compare_digest(registro.codigo_hash, _hash_codigo(usuario.id, codigo)):
+        registro.tentativas += 1
+        if registro.tentativas >= CODIGO_MAX_TENTATIVAS:
+            db.session.delete(registro)
+            db.session.commit()
+            return {"error": "Muitas tentativas erradas. Peça um novo código."}, 400
+        db.session.commit()
+        return {"error": MSG_CODIGO_INVALIDO}, 400
+
+    usuario.senha = gerar_senha_hash(nova_senha)
+    db.session.delete(registro)   # o código só vale uma vez
+    db.session.commit()
     return {"msg": "Senha redefinida com sucesso!"}, 200

@@ -41,6 +41,7 @@ def veiculo_criar(dados):
         marca_modelo=f"{dados['marca']} {dados['modelo']}",
         ano_modelo=int(dados["ano_modelo"]),
         cor=dados["cor"],
+        combustivel=(str(dados["combustivel"]).strip() or None) if dados.get("combustivel") else None,
         km_compra=float(dados.get("km_compra", 0) or 0),
         km_atual=km_inicial,
         km_ha_6_meses=km_inicial,
@@ -90,7 +91,7 @@ def veiculo_atualizar_dados(veiculo_id, dados):
         return {"error": "Veículo não encontrado"}, 404
 
     campos_permitidos = [
-        "placa", "marca", "modelo", "ano_modelo", "cor", "km_atual",
+        "placa", "marca", "modelo", "ano_modelo", "cor", "combustivel", "km_atual",
         "oleo_tipo", "oleo_intervalo", "correia_intervalo",
     ]
 
@@ -177,6 +178,7 @@ def _veiculo_para_json(veiculo):
         "marca_modelo": veiculo.marca_modelo,
         "ano_modelo": veiculo.ano_modelo,
         "cor": veiculo.cor,
+        "combustivel": veiculo.combustivel,
         "km_compra": veiculo.km_compra,
         "km_atual": veiculo.km_atual,
         "oleo": {

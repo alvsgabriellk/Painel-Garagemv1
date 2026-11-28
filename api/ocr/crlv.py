@@ -37,6 +37,10 @@ ROTULOS = [
     "CHASSI", "COR PREDOMINANTE", "COR", "COMBUSTIVEL", "CAPACIDADE", "POTENCIA", "CILINDRADA", "PESO BRUTO",
     "MOTOR", "CMT", "EIXOS", "LOTACAO", "CARROCERIA", "CATEGORIA", "OBSERVACOES", "NOME DO PROPRIETARIO",
     "CPF / CNPJ", "CPF/CNPJ", "LOCAL DE EMISSAO", "DATA DE EMISSAO", "ASSINADO DIGITALMENTE",
+    # campos opcionais de uma "ficha complementar" (não existem no CRLV oficial)
+    "KM ATUAL", "QUILOMETRAGEM ATUAL", "KM NA COMPRA", "KM DE COMPRA", "KM DA COMPRA", "TIPO DE OLEO",
+    "INTERVALO DE TROCA DE OLEO", "INTERVALO DO OLEO", "INTERVALO DE OLEO", "INTERVALO DA CORREIA",
+    "INTERVALO DE TROCA DA CORREIA", "INTERVALO CORREIA", "INTERVALO OLEO",
 ]
 _ROTULOS_ORDENADOS = sorted(set(ROTULOS), key=len, reverse=True)
 
@@ -61,6 +65,19 @@ def _valor_apos(linhas, rotulos):
                 if resto and not _eh_rotulo(resto):
                     return resto
     return None
+
+
+def _combustivel(texto):
+    t = _norm(texto)
+    if "ALCOOL" in t and "GASOLINA" in t or "FLEX" in t:
+        return "Flex"
+    if "ELETRIC" in t and ("GASOLINA" in t or "HIBRID" in t):
+        return "Híbrido"
+    for chave, nome in (("DIESEL", "Diesel"), ("GNV", "GNV"), ("GAS NATURAL", "GNV"), ("ELETRIC", "Elétrico"),
+                        ("HIBRID", "Híbrido"), ("ETANOL", "Etanol"), ("ALCOOL", "Etanol"), ("GASOLINA", "Gasolina")):
+        if chave in t:
+            return nome
+    return _titulo(texto)
 
 
 def _titulo(t):
@@ -171,7 +188,27 @@ def interpretar_texto(texto):
 
     comb = _valor_apos(linhas, ["COMBUSTIVEL"])
     if comb and len(comb) <= 40:
-        achados["combustivel"] = _titulo(comb)
+        achados["combustivel"] = _combustivel(comb)
+
+    # ---- campos opcionais (ficha complementar; o CRLV oficial NÃO traz estes dados) ----
+    def numero(rotulos):
+        v = _valor_apos(linhas, rotulos)
+        d = re.sub(r"\D", "", (v or "").split(",")[0])
+        return int(d) if d else None
+
+    for chave, rotulos in (
+        ("km_atual", ["KM ATUAL", "QUILOMETRAGEM ATUAL"]),
+        ("km_compra", ["KM NA COMPRA", "KM DE COMPRA", "KM DA COMPRA"]),
+        ("oleo_intervalo", ["INTERVALO DE TROCA DE OLEO", "INTERVALO DO OLEO", "INTERVALO DE OLEO", "INTERVALO OLEO"]),
+        ("correia_intervalo", ["INTERVALO DA CORREIA", "INTERVALO DE TROCA DA CORREIA", "INTERVALO CORREIA"]),
+    ):
+        n = numero(rotulos)
+        if n is not None:
+            achados[chave] = n
+
+    tipo_oleo = _valor_apos(linhas, ["TIPO DE OLEO"])
+    if tipo_oleo and len(tipo_oleo) <= 50:
+        achados["oleo_tipo"] = " ".join(w if any(ch.isdigit() for ch in w) else w.lower() for w in tipo_oleo.strip().split())
 
     return achados
 

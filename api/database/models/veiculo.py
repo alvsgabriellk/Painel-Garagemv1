@@ -15,6 +15,7 @@ class Veiculo(db.Model):
     marca_modelo = db.Column(db.String(100), nullable=False)
     ano_modelo = db.Column(db.Integer, nullable=False)
     cor = db.Column(db.String(30), nullable=False)
+    combustivel = db.Column(db.String(30), nullable=True)
 
     km_compra = db.Column(db.Float)
     km_atual = db.Column(db.Float, default=0)

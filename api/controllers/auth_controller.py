@@ -44,11 +44,18 @@ def esqueci_senha_dados(dados):
     return solicitar_recuperacao_senha(dados["email"])
 
 
-def resetar_senha_dados(token, dados):
+def resetar_senha_dados(dados):
+    email = str(dados.get("email") or "").strip()
+    codigo = "".join(ch for ch in str(dados.get("codigo") or "") if ch.isdigit())
+
+    if not email:
+        return {"error": "Informe o e-mail"}, 400
+    if len(codigo) != 6:
+        return {"error": "O código tem 6 números."}, 400
 
     try:
         validar_nova_senha(dados)
     except ValidationError as e:
         return {"error": e.message}, e.status_code
 
-    return redefinir_senha(token, dados["nova_senha"])
+    return redefinir_senha(email, codigo, dados["nova_senha"])
