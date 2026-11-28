@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -9,7 +8,7 @@
     <link rel="stylesheet" href="../css/painel.css">
 </head>
 <body>
-    
+
     <div class="app">
 
         <aside class="sidebar">
@@ -21,7 +20,7 @@
                 <div class="vehicle-plate"></div>
             </div>
 
-            <nav class="nav">
+            <nav class="nav" aria-label="Menu principal">
 
                 <span class="nav-label">Veículo</span>
 
@@ -32,7 +31,7 @@
                 <a class="nav-item" href="pneus.html">Pneus</a>
                 <a class="nav-item" href="impostos.html">Impostos</a>
                 <a class="nav-item" href="sinistros.html">Sinistros</a>
-                <a class="nav-item active" href="relatorios.html">Relatórios</a>
+                <a class="nav-item active" href="relatorios.html" aria-current="page">Relatórios</a>
 
                 <span class="nav-divider"></span>
 
@@ -60,19 +59,56 @@
 
             <div class="content">
 
-                <section class="page">
-                <header class="page-head">
-                    <h1>Relatórios</h1>
-                    <p>Gastos por período, custo por km e resumo das manutenções.</p>
-                </header>
-                <article class="card em-breve">
-                    <div class="em-breve-icone" aria-hidden="true">📊</div>
-                    <span class="badge badge-amber">Em breve</span>
-                    <h2>Estamos preparando esta área</h2>
-                    <p>A tela de relatórios ainda está em desenvolvimento e chega nas próximas versões da plataforma. Enquanto isso, você já pode usar a Visão geral, o Meu carro e as Manutenções.</p>
-                    <a class="button" href="visao-geral.html">Voltar para a Visão geral</a>
-                </article>
-            </section>
+                <section class="page" id="area-relatorio">
+                    <header class="page-head-row">
+                        <div>
+                            <h1>Relatórios</h1>
+                            <p>Quanto você gastou com manutenção, mês a mês.</p>
+                        </div>
+                        <div class="row-actions wrap sem-impressao">
+                            <button type="button" class="button secondary" data-acao="exportar-csv">Baixar CSV</button>
+                            <button type="button" class="button secondary" data-acao="imprimir">Imprimir</button>
+                        </div>
+                    </header>
+
+                    <div class="notice notice-info" data-aviso-geral hidden></div>
+
+                    <article class="card sem-impressao">
+                        <div class="seg" role="group" aria-label="Período" data-periodos>
+                            <button type="button" class="seg-btn" data-periodo="mes">Este mês</button>
+                            <button type="button" class="seg-btn" data-periodo="3m">3 meses</button>
+                            <button type="button" class="seg-btn" data-periodo="6m">6 meses</button>
+                            <button type="button" class="seg-btn" data-periodo="ano">Este ano</button>
+                            <button type="button" class="seg-btn" data-periodo="custom">Personalizado</button>
+                        </div>
+                        <form class="filters-row" data-form="periodo" novalidate hidden>
+                            <label class="field"><span class="field-label">De</span><input type="date" name="de"></label>
+                            <label class="field"><span class="field-label">Até</span><input type="date" name="ate"></label>
+                            <button type="submit" class="button">Aplicar</button>
+                            <div data-message class="notice" role="alert" hidden></div>
+                        </form>
+                    </article>
+
+                    <p class="muted" data-campo="periodo-texto"></p>
+
+                    <div class="grid-3">
+                        <article class="card"><div class="card-head"><h2>Total no período</h2></div><strong class="stat" data-campo="total">—</strong></article>
+                        <article class="card"><div class="card-head"><h2>Manutenções</h2></div><strong class="stat" data-campo="quantidade">—</strong></article>
+                        <article class="card"><div class="card-head"><h2>Custo por km</h2></div><strong class="stat" data-campo="custo-km">—</strong><span class="small">média dos últimos 6 meses</span></article>
+                    </div>
+
+                    <article class="card">
+                        <div class="card-head"><h2>Gasto por mês</h2></div>
+                        <div class="chart" data-campo="grafico" role="img" aria-label="Gráfico de gastos por mês"></div>
+                        <div class="empty-state" data-vazio-grafico hidden>Sem gastos neste período.</div>
+                    </article>
+
+                    <article class="card">
+                        <div class="card-head"><h2>Por tipo de serviço</h2></div>
+                        <div data-lista="por-tipo" class="por-tipo"></div>
+                        <div class="empty-state" data-vazio-tipo hidden>Sem manutenções neste período.</div>
+                    </article>
+                </section>
 
             </div>
 
@@ -81,8 +117,8 @@
     </div>
 
     <script src="../js/sessao.js"></script>
-<script src="../js/painel-comum.js"></script>
-    <script src="../js/em-breve.js"></script>
+    <script src="../js/painel-comum.js"></script>
+    <script src="../js/relatorios.js"></script>
 
 </body>
 </html>

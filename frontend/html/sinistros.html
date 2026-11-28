@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -9,7 +8,7 @@
     <link rel="stylesheet" href="../css/painel.css">
 </head>
 <body>
-    
+
     <div class="app">
 
         <aside class="sidebar">
@@ -21,7 +20,7 @@
                 <div class="vehicle-plate"></div>
             </div>
 
-            <nav class="nav">
+            <nav class="nav" aria-label="Menu principal">
 
                 <span class="nav-label">Veículo</span>
 
@@ -31,7 +30,7 @@
                 <a class="nav-item" href="oleo-correia.html">Óleo &amp; correia</a>
                 <a class="nav-item" href="pneus.html">Pneus</a>
                 <a class="nav-item" href="impostos.html">Impostos</a>
-                <a class="nav-item active" href="sinistros.html">Sinistros</a>
+                <a class="nav-item active" href="sinistros.html" aria-current="page">Sinistros</a>
                 <a class="nav-item" href="relatorios.html">Relatórios</a>
 
                 <span class="nav-divider"></span>
@@ -61,18 +60,39 @@
             <div class="content">
 
                 <section class="page">
-                <header class="page-head">
-                    <h1>Sinistros</h1>
-                    <p>Registro de ocorrências com fotos e acompanhamento de cada sinistro.</p>
-                </header>
-                <article class="card em-breve">
-                    <div class="em-breve-icone" aria-hidden="true">🚧</div>
-                    <span class="badge badge-amber">Em breve</span>
-                    <h2>Estamos preparando esta área</h2>
-                    <p>A tela de sinistros ainda está em desenvolvimento e chega nas próximas versões da plataforma. Enquanto isso, você já pode usar a Visão geral, o Meu carro e as Manutenções.</p>
-                    <a class="button" href="visao-geral.html">Voltar para a Visão geral</a>
-                </article>
-            </section>
+                    <header class="page-head-row">
+                        <div>
+                            <h1>Sinistros</h1>
+                            <p>Registre ocorrências, fotos e o boletim de ocorrência.</p>
+                        </div>
+                        <button type="button" class="button" data-acao="novo-sinistro">Registrar sinistro</button>
+                    </header>
+
+                    <div class="notice notice-info" data-aviso-geral hidden></div>
+
+                    <article class="card" id="formulario-sinistro" hidden>
+                        <form class="form-grid" data-form="sinistro" novalidate>
+                            <div class="card-head span-2" style="margin-bottom:0"><h2>Novo sinistro</h2></div>
+                            <label class="field"><span class="field-label">Tipo</span>
+                                <select name="tipo">
+                                    <option>Colisão</option><option>Furto/roubo</option><option>Incêndio</option>
+                                    <option>Alagamento</option><option>Outro</option>
+                                </select></label>
+                            <label class="field"><span class="field-label">Data do ocorrido</span><input name="data_ocorrido" type="date"></label>
+                            <label class="field span-2"><span class="field-label">Local</span><input name="local" maxlength="200" placeholder="Rua, bairro, cidade"></label>
+                            <label class="field span-2"><span class="field-label">Descrição</span><textarea name="descricao" rows="4" maxlength="2000" placeholder="O que aconteceu?"></textarea></label>
+                            <label class="check-line span-2"><input type="checkbox" name="seguro_acionado"> O seguro foi acionado</label>
+                            <div data-message class="notice" role="alert" hidden></div>
+                            <div class="form-actions span-2">
+                                <button type="submit" class="button">Salvar sinistro</button>
+                                <button type="button" class="button secondary" data-acao="cancelar-sinistro">Cancelar</button>
+                            </div>
+                        </form>
+                    </article>
+
+                    <div data-lista="sinistros" class="sinistros-lista"></div>
+                    <div class="card empty-state" data-vazio hidden>Nenhum sinistro registrado. Que continue assim!</div>
+                </section>
 
             </div>
 
@@ -81,8 +101,8 @@
     </div>
 
     <script src="../js/sessao.js"></script>
-<script src="../js/painel-comum.js"></script>
-    <script src="../js/em-breve.js"></script>
+    <script src="../js/painel-comum.js"></script>
+    <script src="../js/sinistros.js"></script>
 
 </body>
 </html>
