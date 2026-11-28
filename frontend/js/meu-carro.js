@@ -40,7 +40,7 @@
   function valoresParaExibir(v) {
     return {
       placa: v.placa, renavam: v.renavam, marca: v.marca, modelo: v.modelo,
-      marca_modelo: v.marca_modelo, ano_modelo: v.ano_modelo, cor: v.cor,
+      marca_modelo: v.marca_modelo, ano_modelo: v.ano_modelo, cor: v.cor, combustivel: v.combustivel || "—",
       km_compra: v.km_compra != null ? `${P.formatarKm(v.km_compra)} km` : "—",
       km_atual: `${P.formatarKm(v.km_atual)} km`,
       oleo_tipo: v.oleo.tipo || "—",
@@ -69,14 +69,14 @@
   function limparFormulario() {
     if (!form) return;
     form.reset();
-    ["placa", "renavam", "marca", "modelo", "ano_modelo", "cor", "km_atual", "km_compra",
+    ["placa", "renavam", "marca", "modelo", "ano_modelo", "cor", "combustivel", "km_atual", "km_compra",
       "oleo_tipo", "oleo_intervalo", "correia_intervalo"].forEach((n) => { const i = entrada(n); if (i) i.value = ""; });
   }
 
   function preencherFormulario(v) {
     const valores = {
       placa: v.placa, renavam: v.renavam, marca: v.marca, modelo: v.modelo, ano_modelo: v.ano_modelo,
-      cor: v.cor, km_atual: v.km_atual, km_compra: v.km_compra ?? "",
+      cor: v.cor, combustivel: v.combustivel ?? "", km_atual: v.km_atual, km_compra: v.km_compra ?? "",
       oleo_tipo: v.oleo.tipo ?? "", oleo_intervalo: v.oleo.intervalo, correia_intervalo: v.correia.intervalo,
     };
     for (const [nome, valor] of Object.entries(valores)) {
@@ -127,6 +127,7 @@
       modelo: lerTextoCampo("modelo"),
       ano_modelo: lerNumeroCampo("ano_modelo"),
       cor: lerTextoCampo("cor"),
+      combustivel: lerTextoCampo("combustivel"),
       km_atual: lerNumeroCampo("km_atual"),
       km_compra: lerNumeroCampo("km_compra"),
       oleo_tipo: lerTextoCampo("oleo_tipo"),
@@ -166,6 +167,7 @@
       const x = c[nome];
       if (!faltando(x) && !vazio(x) && (Number.isNaN(x) || x < 1)) return `${rotulo} deve ser um número maior que zero.`;
     }
+    if (!faltando(c.combustivel) && c.combustivel.length > 30) return "O combustível deve ter até 30 caracteres.";
     if (!faltando(c.oleo_tipo) && c.oleo_tipo.length > 50) return "O tipo de óleo deve ter até 50 caracteres.";
     return null;
   }
@@ -176,6 +178,7 @@
       placa: c.placa, renavam: c.renavam, marca: c.marca, modelo: c.modelo,
       ano_modelo: c.ano_modelo, cor: c.cor,
     };
+    if (!faltando(c.combustivel) && !vazio(c.combustivel)) corpo.combustivel = c.combustivel;
     if (!faltando(c.km_atual) && !vazio(c.km_atual)) corpo.km_atual = c.km_atual;
     if (!faltando(c.km_compra) && !vazio(c.km_compra)) corpo.km_compra = c.km_compra;
     return corpo;
@@ -187,12 +190,12 @@
     const corpo = {};
     const atuais = {
       placa: veiculo.placa, marca: veiculo.marca, modelo: veiculo.modelo, ano_modelo: veiculo.ano_modelo,
-      cor: veiculo.cor, oleo_tipo: veiculo.oleo.tipo ?? "", oleo_intervalo: veiculo.oleo.intervalo,
+      cor: veiculo.cor, combustivel: veiculo.combustivel ?? "", oleo_tipo: veiculo.oleo.tipo ?? "", oleo_intervalo: veiculo.oleo.intervalo,
       correia_intervalo: veiculo.correia.intervalo,
     };
     for (const [nome, atual] of Object.entries(atuais)) {
       const novo = c[nome];
-      if (faltando(novo) || vazio(novo) && nome !== "oleo_tipo") continue;
+      if (faltando(novo) || vazio(novo) && nome !== "oleo_tipo" && nome !== "combustivel") continue;
       if (novo !== atual) corpo[nome] = novo;
     }
     const km = c.km_atual;
@@ -300,7 +303,8 @@
 
     const lidos = resp.dados.dados || {};
     let preenchidos = 0;
-    for (const nome of ["placa", "renavam", "marca", "modelo", "ano_modelo", "cor"]) {
+    for (const nome of ["placa", "renavam", "marca", "modelo", "ano_modelo", "cor", "combustivel",
+      "km_atual", "km_compra", "oleo_tipo", "oleo_intervalo", "correia_intervalo"]) {
       const valor = lidos[nome] ?? (nome === "ano_modelo" ? lidos.ano : undefined);
       const i = entrada(nome);
       if (i && valor != null && String(valor).trim() !== "") { i.value = valor; preenchidos++; }
