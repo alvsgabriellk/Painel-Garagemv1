@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -9,7 +8,7 @@
     <link rel="stylesheet" href="../css/painel.css">
 </head>
 <body>
-    
+
     <div class="app">
 
         <aside class="sidebar">
@@ -21,7 +20,7 @@
                 <div class="vehicle-plate"></div>
             </div>
 
-            <nav class="nav">
+            <nav class="nav" aria-label="Menu principal">
 
                 <span class="nav-label">Veículo</span>
 
@@ -30,7 +29,7 @@
                 <a class="nav-item" href="manutencoes.html">Manutenções</a>
                 <a class="nav-item" href="oleo-correia.html">Óleo &amp; correia</a>
                 <a class="nav-item" href="pneus.html">Pneus</a>
-                <a class="nav-item active" href="impostos.html">Impostos</a>
+                <a class="nav-item active" href="impostos.html" aria-current="page">Impostos</a>
                 <a class="nav-item" href="sinistros.html">Sinistros</a>
                 <a class="nav-item" href="relatorios.html">Relatórios</a>
 
@@ -61,18 +60,80 @@
             <div class="content">
 
                 <section class="page">
-                <header class="page-head">
-                    <h1>Impostos</h1>
-                    <p>IPVA e licenciamento: vencimentos, valores e comprovantes.</p>
-                </header>
-                <article class="card em-breve">
-                    <div class="em-breve-icone" aria-hidden="true">📄</div>
-                    <span class="badge badge-amber">Em breve</span>
-                    <h2>Estamos preparando esta área</h2>
-                    <p>A tela de impostos ainda está em desenvolvimento e chega nas próximas versões da plataforma. Enquanto isso, você já pode usar a Visão geral, o Meu carro e as Manutenções.</p>
-                    <a class="button" href="visao-geral.html">Voltar para a Visão geral</a>
-                </article>
-            </section>
+                    <header class="page-head">
+                        <h1>Impostos</h1>
+                        <p>Acompanhe a situação do IPVA e do licenciamento e guarde os comprovantes.</p>
+                    </header>
+
+                    <div class="notice notice-info" data-aviso-geral hidden></div>
+
+                    <div class="grid-2">
+                    <article class="card imposto" data-imposto="ipva">
+                        <div class="card-head">
+                            <h2>IPVA</h2>
+                            <span class="badge badge-neutral" data-campo="badge">—</span>
+                        </div>
+                        <p class="muted">Imposto anual sobre a propriedade do veículo.</p>
+                        <strong class="stat" data-campo="valor">—</strong>
+
+                        <form class="form-grid" data-form="imposto" novalidate>
+                            <label class="field"><span class="field-label">Situação</span>
+                                <select name="status"></select></label>
+                            <label class="field"><span class="field-label">Valor (R$)</span>
+                                <input name="valor" inputmode="decimal" placeholder="0,00"></label>
+                            <div data-message class="notice" role="alert" hidden></div>
+                            <div class="form-actions span-2"><button type="submit" class="button">Salvar IPVA</button></div>
+                        </form>
+
+                        <div class="comprovante">
+                            <div class="card-head"><h3>Comprovante</h3><span class="small" data-campo="comprovante-status">Nenhum enviado</span></div>
+                            <div class="upload-box">
+                                <label>
+                                    <span class="field-label">PDF, JPG ou PNG (até 5 MB)</span>
+                                    <input type="file" name="arquivo" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+                                </label>
+                            </div>
+                            <div class="row-actions wrap">
+                                <button type="button" class="button" data-acao="enviar-comprovante">Enviar comprovante</button>
+                                <button type="button" class="button secondary" data-acao="ver-comprovante" hidden>Ver comprovante</button>
+                            </div>
+                            <div data-message-arquivo class="notice" role="alert" hidden></div>
+                        </div>
+                    </article>
+                    <article class="card imposto" data-imposto="licenciamento">
+                        <div class="card-head">
+                            <h2>Licenciamento</h2>
+                            <span class="badge badge-neutral" data-campo="badge">—</span>
+                        </div>
+                        <p class="muted">Documento anual obrigatório para circular.</p>
+                        <strong class="stat" data-campo="valor">—</strong>
+
+                        <form class="form-grid" data-form="imposto" novalidate>
+                            <label class="field"><span class="field-label">Situação</span>
+                                <select name="status"></select></label>
+                            <label class="field"><span class="field-label">Valor (R$)</span>
+                                <input name="valor" inputmode="decimal" placeholder="0,00"></label>
+                            <div data-message class="notice" role="alert" hidden></div>
+                            <div class="form-actions span-2"><button type="submit" class="button">Salvar Licenciamento</button></div>
+                        </form>
+
+                        <div class="comprovante">
+                            <div class="card-head"><h3>Comprovante</h3><span class="small" data-campo="comprovante-status">Nenhum enviado</span></div>
+                            <div class="upload-box">
+                                <label>
+                                    <span class="field-label">PDF, JPG ou PNG (até 5 MB)</span>
+                                    <input type="file" name="arquivo" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+                                </label>
+                            </div>
+                            <div class="row-actions wrap">
+                                <button type="button" class="button" data-acao="enviar-comprovante">Enviar comprovante</button>
+                                <button type="button" class="button secondary" data-acao="ver-comprovante" hidden>Ver comprovante</button>
+                            </div>
+                            <div data-message-arquivo class="notice" role="alert" hidden></div>
+                        </div>
+                    </article>
+                    </div>
+                </section>
 
             </div>
 
@@ -81,8 +142,8 @@
     </div>
 
     <script src="../js/sessao.js"></script>
-<script src="../js/painel-comum.js"></script>
-    <script src="../js/em-breve.js"></script>
+    <script src="../js/painel-comum.js"></script>
+    <script src="../js/impostos.js"></script>
 
 </body>
 </html>
