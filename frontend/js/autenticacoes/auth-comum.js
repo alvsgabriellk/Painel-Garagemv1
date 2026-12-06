@@ -8,6 +8,12 @@ const EM_DESENVOLVIMENTO = ["localhost", "127.0.0.1"].includes(location.hostname
 const API_URL = (EM_DESENVOLVIMENTO ? "http://127.0.0.1:5000" : "https://painel-garagemvm.onrender.com") + "/auth";
 const PAGINA_APOS_LOGIN = "../../html/visao-geral.html"; // (o login usa Sessao.irParaPainel(), que volta pra última página)
 const PAGINA_LOGIN = "../login/";
+const PAGINA_RECUPERAR = "../recuperar-senha/";
+const PAGINA_NOVA_SENHA = "../nova-senha/";
+
+// Chave (sessionStorage) em que a recuperação de senha guarda o token entre as telas.
+// sessionStorage some ao fechar a aba e não aparece na barra de endereço.
+const CHAVE_TOKEN_REDEFINIR = "tokenRedefinirSenha";
 
 // Mensagens para o front, usadas quando a API não manda uma mensagem de retorno
 const MENSAGENS_POR_STATUS = {

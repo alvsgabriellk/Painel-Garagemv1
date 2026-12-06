@@ -366,6 +366,35 @@
   const lerSessao = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
   const gravarSessao = (k, val) => { try { sessionStorage.setItem(k, val); } catch {} };
 
+  // ---------- Ícones (SVG fixos escritos aqui; nunca recebem texto de usuário) ----------
+  const ICONES = {
+    sino: '<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
+    brilho: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/>',
+    fechar: '<path d="M6 6l12 12M18 6L6 18"/>',
+    enviar: '<path d="M4 12l16-8-6 16-2.5-6.5L4 12Z"/>',
+    lixeira: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/>',
+  };
+  function icone(nome) {
+    const span = document.createElement("span");
+    span.className = "icone-svg";
+    span.setAttribute("aria-hidden", "true");
+    span.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES[nome] || ""}</svg>`;
+    return span;
+  }
+
+  // Área do canto superior direito: sino, assistente e perfil ficam juntos aqui.
+  // Quem monta cada botão usa a classe "topo-item" e a ordem visual é definida no CSS (css/topo.css).
+  function garantirAcoesTopo() {
+    const topo = document.querySelector(".topbar");
+    if (!topo) return null;
+    let acoes = topo.querySelector(".topo-acoes");
+    if (!acoes) {
+      acoes = el("div", { class: "topo-acoes" });
+      topo.append(acoes);
+    }
+    return acoes;
+  }
+
   function montarNotificacoes(veiculo) {
     const topo = document.querySelector(".topbar");
     if (!topo) return;
@@ -373,12 +402,14 @@
     if (!area) {
       const original = topo.querySelector(".notification");
       const botao = el("button", { type: "button", class: "notification notif-btn", "aria-haspopup": "true", "aria-expanded": "false" },
-        el("span", { class: "notif-sino", "aria-hidden": "true", text: "🔔" }),
+        el("span", { class: "notif-sino" }, icone("sino")),
         el("span", { class: "notif-rotulo", text: "Notificações" }),
         el("span", { class: "notif-contador", hidden: true }));
       const painel = el("div", { class: "notif-painel", hidden: true, role: "dialog", "aria-label": "Notificações" });
-      area = el("div", { class: "notif" }, botao, painel);
-      if (original) original.replaceWith(area); else topo.append(area);
+      botao.setAttribute("aria-label", "Notificações");
+      area = el("div", { class: "notif topo-item" }, botao, painel);
+      if (original) original.remove();
+      garantirAcoesTopo().append(area);
 
       const fechar = () => { painel.hidden = true; botao.setAttribute("aria-expanded", "false"); };
       botao.addEventListener("click", () => {
@@ -520,6 +551,12 @@
     });
   }
 
+  // Avisa os módulos do topo (painel-topo.js e painel-assistente.js) que o contexto está pronto.
+  // Eles escutam este evento e montam o perfil e o assistente por conta própria.
+  function avisarContexto(ctx) {
+    document.dispatchEvent(new CustomEvent("garagem:contexto", { detail: ctx }));
+  }
+
   // Chame no início de cada página. Devolve null se o usuário precisou ir para o login;
   // senão { veiculo, veiculos, erro }.
   async function carregarContexto({ avisarErro = true } = {}) {
@@ -535,7 +572,9 @@
       if (avisarErro) toast(mensagemDeErro(resp), "erro");
       preencherSidebar(null);
       montarNotificacoes(null);
-      return { veiculo: null, veiculos: [], erro: true };
+      const ctxErro = { veiculo: null, veiculos: [], erro: true };
+      avisarContexto(ctxErro);
+      return ctxErro;
     }
 
     const veiculos = resp.dados.veiculos || [];
@@ -543,7 +582,9 @@
     salvarVeiculoId(ativo ? ativo.id : null);
     preencherSidebar(ativo, veiculos);
     montarNotificacoes(ativo);
-    return { veiculo: ativo, veiculos, erro: false };
+    const ctx = { veiculo: ativo, veiculos, erro: false };
+    avisarContexto(ctx);
+    return ctx;
   }
 
   // Para telas que só fazem sentido com um carro cadastrado.
@@ -561,7 +602,7 @@
     chamarApi, mensagemDeErro,
     toast, avisar, limparAviso, definirCarregando, el,
     formatarMoeda, formatarKm, formatarData, hojeISO, somarDias, lerNumero, semAcento,
-    obterUsuario, veiculoIdSalvo, salvarVeiculoId,
+    obterUsuario, veiculoIdSalvo, salvarVeiculoId, calcularNotificacoes, icone, garantirAcoesTopo,
     preencherSaudacao, preencherSidebar, carregarContexto, exigirVeiculo,
     buscarBlob, baixarBlob, mostrarImagem, abrirArquivo, dataValida, rotularTabela, paraISO,
   };

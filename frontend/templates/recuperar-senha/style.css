@@ -8,3 +8,11 @@
   padding-left: calc(.5em + 12px);
   font-variant-numeric: tabular-nums;
 }
+
+/* passos da recuperação (e-mail → código) */
+[data-passo][hidden] { display: none; }
+.auth-card [data-passo] > p strong { color: var(--ink); word-break: break-all; }
+.auth-links { align-items: center; }
+.link-botao { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.link-botao:disabled { color: var(--muted); cursor: default; text-decoration: none; }
+.auth-links { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }

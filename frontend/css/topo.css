@@ -1,0 +1,189 @@
+/* ============================================================
+   topo.css — canto superior direito do painel:
+   sino de notificações, assistente (IA) e círculo do perfil,
+   mais a janela do perfil e a janela de conversa do assistente.
+   Carregar DEPOIS do painel.css.
+   ============================================================ */
+
+/* ---------- Menu lateral: tudo junto, sem títulos de seção ---------- */
+.nav [data-sair] { margin-top: 6px; color: #f0b9b1; }
+.nav [data-sair]:hover { background: rgba(240, 120, 105, .16); color: #fff; }
+
+/* ---------- Área dos três botões redondos ---------- */
+.topbar { min-height: 64px; }
+.topbar > div:first-of-type { min-width: 0; }
+.greeting-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.topo-acoes { margin-left: auto; display: flex; align-items: center; gap: 10px; flex: none; }
+.topo-item { position: relative; }
+.notif.topo-item { order: 1; margin-left: 0; }
+.ia-btn { order: 2; }
+.avatar-btn { order: 3; }
+
+/* base comum dos círculos */
+.notif-btn, .ia-btn, .avatar-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px; padding: 0; border-radius: 50%;
+  cursor: pointer; transition: transform .15s, box-shadow .15s, border-color .15s;
+}
+.notif-btn:hover, .ia-btn:hover, .avatar-btn:hover { transform: translateY(-1px); }
+.notif-btn:focus-visible, .ia-btn:focus-visible, .avatar-btn:focus-visible,
+.janela-fechar:focus-visible, .ia-icone-btn:focus-visible, .ia-enviar:focus-visible {
+  outline: 3px solid rgba(44, 110, 104, .35); outline-offset: 2px;
+}
+
+/* sino: círculo branco; o rótulo some e o contador vira um "selinho" */
+.notif-btn { background: #fff; border: 1px solid #d9e2dd; color: #3e4852; }
+.notif-rotulo { display: none; }
+.notif-sino { display: inline-flex; }
+.notif-contador { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; font-size: 10.5px; border: 2px solid var(--fundo, #e9eee9); box-sizing: content-box; }
+
+/* assistente: círculo com degradê, para se destacar dos outros */
+.ia-btn {
+  border: 0; color: #fff;
+  background: linear-gradient(135deg, #2c6e68 0%, #3b6ea5 100%);
+  box-shadow: 0 4px 12px rgba(44, 110, 104, .35);
+}
+.ia-btn.ativo { box-shadow: 0 0 0 3px rgba(44, 110, 104, .28), 0 4px 12px rgba(44, 110, 104, .35); }
+.icone-svg { display: inline-flex; }
+
+/* perfil: círculo com a inicial */
+.avatar-btn {
+  border: 2px solid #fff; background: linear-gradient(135deg, #17403b, #2c6e68);
+  box-shadow: 0 0 0 1px #c9d8d2, 0 2px 8px rgba(23, 35, 45, .12);
+  color: #fff; font: 700 14px/1 "Segoe UI", Arial, sans-serif; letter-spacing: .5px;
+}
+.avatar-btn[aria-expanded="true"] { box-shadow: 0 0 0 3px rgba(44, 110, 104, .3); }
+
+/* ---------- Janela do perfil (por cima do painel) ---------- */
+.sem-rolagem { overflow: hidden; }
+.janela-fundo {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: rgba(10, 25, 25, .55);
+  animation: janela-fundo-entra .18s ease-out;
+}
+.janela-fundo[hidden] { display: none; }
+.janela {
+  width: min(560px, 100%); max-height: min(92vh, 760px); overflow-y: auto;
+  background: #fff; border-radius: 20px; padding: 22px 24px 24px;
+  box-shadow: 0 30px 80px rgba(5, 20, 20, .45);
+  animation: janela-entra .2s ease-out;
+}
+.janela-topo { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.avatar-grande {
+  flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(135deg, #17403b, #2c6e68); color: #fff; font: 700 20px/1 "Segoe UI", Arial, sans-serif;
+}
+.janela-quem { min-width: 0; flex: 1; }
+.janela-quem h2 { margin: 0; font-size: 19px; color: var(--verde-escuro, #17403b); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.janela-quem p { margin: 2px 0 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.janela-fechar, .ia-icone-btn {
+  flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px;
+  border: 0; border-radius: 50%; background: transparent; color: #5a666e; cursor: pointer;
+}
+.janela-fechar:hover, .ia-icone-btn:hover { background: #eef2ef; color: #17232d; }
+
+.perfil-plano {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end;
+  padding: 14px 16px; margin-bottom: 18px; border-radius: 14px; background: #f3f7f5; border: 1px solid #e0e9e5;
+}
+.perfil-plano span { display: block; font-size: 11.5px; margin-bottom: 2px; }
+.perfil-plano strong { font-size: 14px; color: var(--verde-escuro, #17403b); }
+.perfil-ver-planos { grid-column: 1 / -1; font-size: 13px; font-weight: 650; color: var(--verde, #2c6e68); text-decoration: none; }
+.perfil-ver-planos:hover { text-decoration: underline; }
+
+.perfil-form { margin: 0; }
+.perfil-form .form-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+
+@keyframes janela-fundo-entra { from { opacity: 0; } to { opacity: 1; } }
+@keyframes janela-entra { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* ---------- Janela do assistente ---------- */
+.ia-janela {
+  position: fixed; z-index: 90; top: 72px; right: 24px;
+  width: min(400px, calc(100vw - 32px)); height: min(600px, calc(100vh - 96px));
+  display: flex; flex-direction: column; overflow: hidden;
+  background: #fff; border: 1px solid #dfe6e1; border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(10, 25, 25, .28);
+  animation: janela-entra .2s ease-out;
+}
+.ia-janela[hidden] { display: none; }
+
+.ia-topo {
+  display: flex; align-items: center; gap: 10px; padding: 14px 14px 14px 16px;
+  background: linear-gradient(135deg, #17403b, #2c6e68); color: #fff;
+}
+.ia-topo .ia-icone-btn { color: #d7ebe6; }
+.ia-topo .ia-icone-btn:hover { background: rgba(255, 255, 255, .14); color: #fff; }
+.ia-logo { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: rgba(255, 255, 255, .16); }
+.ia-titulo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ia-titulo strong { font-size: 15px; }
+.ia-estado { font-size: 12px; color: #b8dad3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ia-mensagens { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: #f6f8f6; }
+.ia-msg { display: flex; }
+.ia-usuario { justify-content: flex-end; }
+.ia-bolha {
+  max-width: 86%; padding: 10px 13px; border-radius: 16px; font-size: 14px; line-height: 1.45;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.ia-assistente .ia-bolha { background: #fff; color: #17232d; border: 1px solid #e1e8e4; border-bottom-left-radius: 5px; }
+.ia-usuario .ia-bolha { background: #2c6e68; color: #fff; border-bottom-right-radius: 5px; }
+
+.ia-digitando .ia-bolha { display: flex; gap: 4px; align-items: center; padding: 13px 14px; }
+.ia-digitando i { width: 7px; height: 7px; border-radius: 50%; background: #9aaaa4; animation: ia-ponto 1.1s infinite ease-in-out; }
+.ia-digitando i:nth-child(2) { animation-delay: .15s; }
+.ia-digitando i:nth-child(3) { animation-delay: .3s; }
+@keyframes ia-ponto { 0%, 80%, 100% { transform: translateY(0); opacity: .5; } 40% { transform: translateY(-4px); opacity: 1; } }
+
+.ia-sugestoes { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 12px; background: #f6f8f6; }
+.ia-sugestoes[hidden] { display: none; }
+.ia-chip {
+  padding: 8px 12px; border-radius: 999px; border: 1px solid #cfdcd6; background: #fff;
+  color: #2c6e68; font: 600 12.5px "Segoe UI", Arial, sans-serif; cursor: pointer; text-align: left;
+}
+.ia-chip:hover { background: #e8f1ee; border-color: #2c6e68; }
+
+.ia-form { display: flex; align-items: flex-end; gap: 8px; padding: 12px 12px 8px; border-top: 1px solid #e6ebe8; background: #fff; }
+.ia-texto {
+  flex: 1; resize: none; max-height: 120px; padding: 10px 12px; border: 1px solid #d3ddd8; border-radius: 14px;
+  font: 14px/1.4 "Segoe UI", Arial, sans-serif; color: #17232d; background: #f8faf9;
+}
+.ia-texto:focus { outline: 0; border-color: #2c6e68; box-shadow: 0 0 0 3px rgba(44, 110, 104, .18); background: #fff; }
+.ia-enviar {
+  flex: none; display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 50%;
+  background: #2c6e68; color: #fff; cursor: pointer;
+}
+.ia-enviar:hover { background: #245650; }
+.ia-aviso { margin: 0; padding: 0 16px 12px; font-size: 11.5px; color: #7a868d; background: #fff; }
+
+/* ---------- Celular e telas pequenas ---------- */
+@media (max-width: 760px) {
+  .topbar { gap: 8px; }
+  .topo-acoes { gap: 8px; }
+  .notif-btn, .ia-btn, .avatar-btn { width: 40px; height: 40px; }
+  .notif-painel { top: 64px; }
+
+  /* janelas ocupam a tela inteira, como um "app" */
+  .janela-fundo { padding: 0; align-items: flex-end; }
+  .janela { width: 100%; max-height: 94vh; border-radius: 20px 20px 0 0; padding: 18px 16px 20px; }
+  .perfil-plano { grid-template-columns: 1fr 1fr; }
+  .perfil-form .form-actions { justify-content: stretch; }
+  .perfil-form .form-actions .button { flex: 1; }
+
+  .ia-janela { inset: 0; width: 100%; height: 100%; border-radius: 0; border: 0; }
+  .ia-bolha { max-width: 90%; }
+  .ia-texto { font-size: 16px; } /* 16px evita o zoom automático do iPhone */
+}
+
+@media (max-width: 380px) {
+  .greeting { display: none; }
+  .greeting-name { font-size: 17px; }
+  .topo-acoes { gap: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .janela, .janela-fundo, .ia-janela, .ia-digitando i, .notif.tem-alerta .notif-sino { animation: none; }
+  .notif-btn, .ia-btn, .avatar-btn { transition: none; }
+}
