@@ -14,6 +14,10 @@ const PAGINA_NOVA_SENHA = "../nova-senha/";
 // Chave (sessionStorage) em que a recuperação de senha guarda o token entre as telas.
 // sessionStorage some ao fechar a aba e não aparece na barra de endereço.
 const CHAVE_TOKEN_REDEFINIR = "tokenRedefinirSenha";
+// Guarda em que passo a recuperação está (e-mail já enviado) e se a senha já foi trocada.
+// Assim, se a página recarregar (Live Server, F5...), o usuário não volta ao começo.
+const CHAVE_PASSO_RECUPERACAO = "passoRecuperacaoSenha";
+const CHAVE_SENHA_REDEFINIDA = "senhaRedefinida";
 
 // Mensagens para o front, usadas quando a API não manda uma mensagem de retorno
 const MENSAGENS_POR_STATUS = {

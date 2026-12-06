@@ -15,9 +15,13 @@ function apagarToken() {
   try { sessionStorage.removeItem(CHAVE_TOKEN_REDEFINIR); } catch { /* sem sessionStorage */ }
 }
 
-// Quem chegar aqui sem confirmar o código volta para o começo
+// Quem chegar aqui sem confirmar o código volta para o começo.
+// Exceção: se a senha acabou de ser trocada e a página recarregou, vai para o login.
+function senhaJaRedefinida() {
+  try { return sessionStorage.getItem(CHAVE_SENHA_REDEFINIDA) === "1"; } catch { return false; }
+}
 if (!lerToken()) {
-  window.location.replace(PAGINA_RECUPERAR);
+  window.location.replace(senhaJaRedefinida() ? PAGINA_LOGIN : PAGINA_RECUPERAR);
 }
 
 // ---------- "Mostrar senhas" ----------
@@ -52,7 +56,7 @@ formNovaSenha.addEventListener("submit", async (evento) => {
   if (erroLocal) return mostrarAviso(avisoNovaSenha, erroLocal);
 
   const token = lerToken();
-  if (!token) return window.location.replace(PAGINA_RECUPERAR);
+  if (!token) return window.location.replace(senhaJaRedefinida() ? PAGINA_LOGIN : PAGINA_RECUPERAR);
 
   const botao = formNovaSenha.querySelector('button[type="submit"]');
   definirCarregando(botao, true, "Salvando...");
@@ -67,6 +71,7 @@ formNovaSenha.addEventListener("submit", async (evento) => {
   }
 
   apagarToken();
+  try { sessionStorage.setItem(CHAVE_SENHA_REDEFINIDA, "1"); } catch { /* sem sessionStorage */ }
   formNovaSenha.reset();
   formNovaSenha.querySelector('button[type="submit"]').disabled = true;
   mostrarAviso(avisoNovaSenha, (resp.dados.msg || "Senha redefinida com sucesso!") + " Redirecionando para o login...", "sucesso");

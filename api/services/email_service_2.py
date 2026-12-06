@@ -1,4 +1,5 @@
 import os
+import threading
 import requests
 from flask import current_app
 from utils import mail
@@ -42,7 +43,7 @@ def enviar_com_log(destinatario, assunto, corpo):
 
 
 
-def enviar_email(destinatario, assunto, corpo):
+def _enviar_agora(destinatario, assunto, corpo):
     provedor = os.getenv("EMAIL_PROVEDOR", "flask_mail")
 
     if provedor == "brevo":
@@ -65,3 +66,22 @@ def enviar_email(destinatario, assunto, corpo):
             assunto=assunto,
             corpo=corpo
         )
+
+
+def enviar_email(destinatario, assunto, corpo):
+    """Envia o e-mail em segundo plano: a API responde na hora, sem esperar o provedor (Gmail/Brevo).
+    Antes o envio travava a resposta por vários segundos e o navegador desistia (timeout de 15 s).
+    Para enviar de forma síncrona (ex.: testes), use EMAIL_ASSINCRONO=false no .env."""
+    if os.getenv("EMAIL_ASSINCRONO", "true").lower() in ("0", "false", "nao", "não"):
+        return _enviar_agora(destinatario, assunto, corpo)
+
+    app = current_app._get_current_object()
+
+    def tarefa():
+        with app.app_context():
+            try:
+                _enviar_agora(destinatario, assunto, corpo)
+            except Exception as erro:  # não há mais ninguém esperando a resposta: registra no log
+                app.logger.error(f"Falha ao enviar e-mail para {destinatario}: {erro}")
+
+    threading.Thread(target=tarefa, daemon=True).start()

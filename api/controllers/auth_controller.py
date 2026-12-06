@@ -14,6 +14,26 @@ from validators import (
 )
 
 from validators.exceptions import ValidationError
+from urllib.parse import urlparse
+from flask import current_app
+
+
+def _origem(url):
+    p = urlparse(str(url or ""))
+    return f"{p.scheme}://{p.netloc}" if p.scheme in ("http", "https") and p.netloc else ""
+
+
+def link_confirmacao_confiavel(link):
+    """Aceita o link enviado pelo front só se for da nossa própria aplicação (evita link para site de terceiros)."""
+    p = urlparse(str(link or ""))
+    if not _origem(link) or not (p.path.endswith("/confirmar-email/index.html") or p.path.endswith("/confirmar-email/")):
+        return None
+    origens = {_origem(o) for o in (current_app.config.get("CORS_ORIGINS") or []) if o}
+    origens.add(_origem(current_app.config.get("APP_URL")))
+    local = p.hostname in ("localhost", "127.0.0.1") and current_app.config.get("DEBUG")
+    if _origem(link) in origens or local:
+        return f"{_origem(link)}{p.path}"
+    return None
 
 def cadastro_dados(dados):
     try:
@@ -21,7 +41,8 @@ def cadastro_dados(dados):
     except ValidationError as e:
         return {"error": e.message}, e.status_code
 
-    return cadastrar_usuario(dados["nome"], dados["email"], dados["senha"])
+    return cadastrar_usuario(dados["nome"], dados["email"], dados["senha"],
+                             link_confirmacao_confiavel(dados.get("link_confirmacao")))
 
 
 def login_dados(dados):

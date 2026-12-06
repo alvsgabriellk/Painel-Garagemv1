@@ -26,7 +26,7 @@ formCadastro.addEventListener("submit", async (evento) => {
   }
 
   definirCarregando(botaoCadastro, true, "Criando conta...");
-  const resp = await chamarApi("/cadastro", { corpo: { nome, email, senha } });
+  const resp = await chamarApi("/cadastro", { corpo: { nome, email, senha, link_confirmacao: new URL("../confirmar-email/index.html", location.href).href } });
   definirCarregando(botaoCadastro, false);
 
   if (!resp.ok) {

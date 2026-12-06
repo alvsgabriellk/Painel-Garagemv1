@@ -23,6 +23,7 @@ class Config:
     RESEND_API_KEY = os.getenv("RESEND_API_KEY")
 
     APP_URL = os.getenv("APP_URL", "http://127.0.0.1:5500")
+    FRONT_PATH = os.getenv("FRONT_PATH", "")  # só se o site ficar numa subpasta, ex.: /frontend
     
 
     UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), "uploads")

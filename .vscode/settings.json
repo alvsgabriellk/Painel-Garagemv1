@@ -1,3 +1,14 @@
 {
-    "python-envs.defaultEnvManager": "ms-python.python:system"
+    "python-envs.defaultEnvManager": "ms-python.python:system",
+    "liveServer.settings.ignoreFiles": [
+        ".vscode/**",
+        "api/**",
+        "**/*.db",
+        "**/*.db-journal",
+        "**/*.sqlite",
+        "**/*.sqlite3",
+        "**/__pycache__/**",
+        "**/*.py",
+        "**/uploads/**"
+    ]
 }

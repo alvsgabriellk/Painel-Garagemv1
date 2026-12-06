@@ -2,14 +2,18 @@ from flask import current_app
 from utils import gerar_token
 from services.email_service_2 import enviar_email
 
-def enviar_email_confirmacao(usuario):
+def enviar_email_confirmacao(usuario, link_base=None):
     token = gerar_token(usuario.email,
     salt="confirmar-email")
 
-    app_url = current_app.config.get("APP_URL")
-
-    link = f"{app_url}/templates/confirmar-email/?token={token}"\
-    #link = f"{app_url}/frontend/templates/confirmar-email/index.html?token={token}"\
+    # link_base vem do front (a página de cadastro informa onde está a tela "confirmar-email"),
+    # assim o link funciona no Live Server, no Netlify ou em qualquer pasta, sem adivinhar caminho.
+    # Se não vier (ou não for confiável), usa APP_URL + FRONT_PATH (opcional) do .env.
+    if not link_base:
+        app_url = (current_app.config.get("APP_URL") or "").rstrip("/")
+        front_path = (current_app.config.get("FRONT_PATH") or "").rstrip("/")
+        link_base = f"{app_url}{front_path}/templates/confirmar-email/index.html"
+    link = f"{link_base}?token={token}"
 
     corpo = f"""Olá, {usuario.nome}!
 

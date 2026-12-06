@@ -19,6 +19,16 @@ const SEGUNDOS_ENTRE_ENVIOS = 60; // a API também só envia 1 código por minut
 
 let emailInformado = "";
 let cronometro = null;
+const VALIDADE_PASSO_MS = 15 * 60 * 1000; // o código vale 15 min
+
+// Lembra do passo "código" para sobreviver a um recarregamento da página
+function guardarPasso(email, enviadoEm) {
+  try { sessionStorage.removeItem(CHAVE_SENHA_REDEFINIDA); } catch { /* sem sessionStorage */ }
+  try { sessionStorage.setItem(CHAVE_PASSO_RECUPERACAO, JSON.stringify({ email, enviadoEm })); } catch { /* sem sessionStorage */ }
+}
+function limparPasso() {
+  try { sessionStorage.removeItem(CHAVE_PASSO_RECUPERACAO); } catch { /* sem sessionStorage */ }
+}
 
 // ---------- navegação entre os dois passos desta página ----------
 function mostrarPasso(nome) {
@@ -29,8 +39,8 @@ function mostrarPasso(nome) {
 }
 
 // Botão "Reenviar código": espera 60 s entre um envio e outro
-function iniciarEspera() {
-  let restante = SEGUNDOS_ENTRE_ENVIOS;
+function iniciarEspera(segundos = SEGUNDOS_ENTRE_ENVIOS) {
+  let restante = segundos;
   clearInterval(cronometro);
   botaoReenviar.disabled = true;
   const atualizar = () => {
@@ -71,6 +81,7 @@ formEmail.addEventListener("submit", async (evento) => {
   document.querySelector("[data-email-enviado]").textContent = email;
   campoCodigo.value = "";
   esconderAviso(avisoCodigo);
+  guardarPasso(email, Date.now());
   mostrarPasso("codigo");
   iniciarEspera();
 });
@@ -79,12 +90,14 @@ botaoReenviar.addEventListener("click", async () => {
   esconderAviso(avisoCodigo);
   botaoReenviar.disabled = true;
   const enviou = await pedirCodigo(emailInformado, botaoReenviar, avisoCodigo);
+  if (enviou) guardarPasso(emailInformado, Date.now());
   if (enviou) mostrarAviso(avisoCodigo, "Pronto! Se o e-mail estiver cadastrado, um novo código foi enviado.", "sucesso");
   iniciarEspera();
 });
 
 botaoTrocarEmail.addEventListener("click", () => {
   clearInterval(cronometro);
+  limparPasso();
   esconderAviso(avisoEmail);
   mostrarPasso("email");
 });
@@ -117,6 +130,20 @@ formCodigo.addEventListener("submit", async (evento) => {
   } catch {
     return mostrarAviso(avisoCodigo, "Seu navegador bloqueou o armazenamento temporário. Libere-o e tente de novo.");
   }
+  limparPasso();
   mostrarAviso(avisoCodigo, "Código confirmado! Abrindo a próxima etapa...", "sucesso");
   window.location.href = PAGINA_NOVA_SENHA;
 });
+
+// ---------- se a página recarregou com o código já enviado, volta direto para o passo do código ----------
+(() => {
+  try {
+    const salvo = JSON.parse(sessionStorage.getItem(CHAVE_PASSO_RECUPERACAO) || "null");
+    if (!salvo || !salvo.email || Date.now() - salvo.enviadoEm > VALIDADE_PASSO_MS) return limparPasso();
+    emailInformado = salvo.email;
+    document.querySelector("[data-email-enviado]").textContent = salvo.email;
+    mostrarPasso("codigo");
+    const restante = Math.ceil(SEGUNDOS_ENTRE_ENVIOS - (Date.now() - salvo.enviadoEm) / 1000);
+    iniciarEspera(Math.max(restante, 0));
+  } catch { /* sem sessionStorage: começa do passo 1 */ }
+})();

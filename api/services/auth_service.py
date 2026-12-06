@@ -16,7 +16,7 @@ from utils import (
 
 from services.email_service import enviar_email_confirmacao, enviar_email_recuperacao
 
-def cadastrar_usuario(nome, email, senha):
+def cadastrar_usuario(nome, email, senha, link_confirmacao=None):
     usuario = Usuario(nome=nome, email=email, senha=gerar_senha_hash(senha), lgpd_aceite_em=datetime.utcnow())
 
     try:
@@ -26,7 +26,7 @@ def cadastrar_usuario(nome, email, senha):
         db.session.rollback()
         return {"error": "Esse e-mail já está cadastrado"}, 409
 
-    enviar_email_confirmacao(usuario)
+    enviar_email_confirmacao(usuario, link_confirmacao)
 
     return {"msg": "Usuário cadastrado! Verifique seu e-mail para confirmar a conta."}, 201
 
