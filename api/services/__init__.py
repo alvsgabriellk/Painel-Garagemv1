@@ -3,6 +3,7 @@ from .auth_service import (
     autenticar_usuario,
     confirmar_email_usuario,
     solicitar_recuperacao_senha,
+    validar_codigo_recuperacao,
     redefinir_senha
 )
 

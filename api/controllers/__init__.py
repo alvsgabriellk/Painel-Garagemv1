@@ -3,6 +3,7 @@ from .auth_controller import (
     login_dados,
     confirmar_email_dados,
     esqueci_senha_dados,
+    validar_codigo_dados,
     resetar_senha_dados
 )
 

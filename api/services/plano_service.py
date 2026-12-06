@@ -44,7 +44,7 @@ PLANOS_INFO = [
         "limite_veiculos": 5,
         "recursos": [
             "Até 5 veículos",
-            "Tudo do Básico",
+            "Todos os recursos do plano Básico",
             "Notificações por e-mail, WhatsApp e SMS",
             "Relatórios em CSV, planilha (Excel) e PDF",
             "Imprimir relatórios",
@@ -58,7 +58,7 @@ PLANOS_INFO = [
         "limite_veiculos": 10,
         "recursos": [
             "Até 10 veículos",
-            "Tudo do Pro",
+            "Todos os recursos do plano Pro",
             "PDF completo com gráficos e análise por serviço",
             "Comparativo entre veículos",
             "Projeção de gastos do ano",
