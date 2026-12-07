@@ -1,0 +1,42 @@
+# Sobe o sistema inteiro com um comando:  docker compose up --build
+# Site:  http://127.0.0.1:5500     API:  http://127.0.0.1:5000
+services:
+  api:
+    build: ./api
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./api/.env             # segredos (KEY_API, JWT_SECRET_KEY, e-mail). NÃO vai para dentro da imagem nem para o Git
+    environment:
+      ENV: production
+      APP_URL: http://127.0.0.1:5500            # endereço do site (CORS e link do e-mail)
+      DATABASE_URL: sqlite:////dados/garagem.db # banco SQLite guardado no volume "dados"
+    volumes:
+      - dados:/dados           # o banco sobrevive mesmo se o container for apagado
+      - uploads:/app/uploads   # documentos e fotos enviados
+    networks:
+      - garagem-network
+    healthcheck:               # o Docker confere se a API está de pé (rota /saude)
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/saude')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  front:
+    build: ./frontend
+    ports:
+      - "5500:80"
+    depends_on:
+      api:
+        condition: service_healthy   # o site só sobe depois que a API estiver saudável
+    networks:
+      - garagem-network
+
+networks:
+  garagem-network:
+    driver: bridge
+
+volumes:
+  dados:
+  uploads:
