@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: garagem-api
+  labels:
+    app: garagem-api
+spec:
+  replicas: 1            # 1 cópia só: o banco SQLite não é compartilhado entre cópias
+  selector:
+    matchLabels:
+      app: garagem-api
+  template:
+    metadata:
+      labels:
+        app: garagem-api
+    spec:
+      containers:
+      - name: garagem-api
+        image: garagem-api:1.0        # imagem construída com: docker build -t garagem-api:1.0 ./api
+        imagePullPolicy: Never        # usa a imagem local (não baixa da internet)
+        ports:
+        - containerPort: 5000
+        envFrom:
+        - secretRef:
+            name: garagem-env         # segredos (KEY_API, JWT_SECRET_KEY, e-mail) vêm do .env, fora do Git
+        env:
+        - name: ENV
+          value: production
+        - name: APP_URL
+          value: http://localhost
+        - name: DATABASE_URL
+          value: sqlite:////dados/garagem.db
+        readinessProbe:               # só recebe tráfego quando /saude responder
+          httpGet:
+            path: /saude
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        volumeMounts:
+        - name: dados
+          mountPath: /dados
+        - name: uploads
+          mountPath: /app/uploads
+      volumes:                        # emptyDir: dura enquanto o pod existir (suficiente para a demonstração)
+      - name: dados
+        emptyDir: {}
+      - name: uploads
+        emptyDir: {}

@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: garagem-api-service
+spec:
+  type: ClusterIP        # endereço interno; quem fala com o mundo de fora é o Ingress
+  selector:
+    app: garagem-api     # aponta para os pods do Deployment da API
+  ports:
+  - protocol: TCP
+    port: 80             # porta do Service
+    targetPort: 5000     # porta do container

@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: garagem-front
+  labels:
+    app: garagem-front
+spec:
+  replicas: 2            # duas cópias do site (dá para mostrar o "scale" na apresentação)
+  selector:
+    matchLabels:
+      app: garagem-front
+  template:
+    metadata:
+      labels:
+        app: garagem-front
+    spec:
+      containers:
+      - name: garagem-front
+        image: garagem-front:1.0      # docker build -t garagem-front:1.0 ./frontend
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 80

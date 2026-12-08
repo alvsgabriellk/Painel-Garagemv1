@@ -1,0 +1,43 @@
+# Porta de entrada: http://localhost
+#   /api/...  -> API   (o "/api" é retirado antes de chegar na API)
+#   tudo mais -> site
+# São dois Ingress porque só o da API usa "rewrite" (reescrever o caminho).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: garagem-api-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: localhost
+    http:
+      paths:
+      - path: /api(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: garagem-api-service
+            port:
+              number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: garagem-front-ingress
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: localhost
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: garagem-front-service
+            port:
+              number: 80

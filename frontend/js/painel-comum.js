@@ -18,7 +18,9 @@
   // (aqui as rotas são /veiculos, /manutencoes, /planos e /auth/perfil).
   // Em desenvolvimento (Live Server) usa a API local; publicado, usa o Render.
   const EM_DESENVOLVIMENTO = ["localhost", "127.0.0.1"].includes(location.hostname);
-  const API_BASE = EM_DESENVOLVIMENTO ? "http://127.0.0.1:5000" : "https://painel-garagemvm.onrender.com";
+  // http://localhost (sem número de porta) = Kubernetes: o Ingress entrega o site em "/" e a API em "/api"
+  const NO_KUBERNETES = EM_DESENVOLVIMENTO && location.port === "";
+  const API_BASE = NO_KUBERNETES ? "/api" : (EM_DESENVOLVIMENTO ? "http://127.0.0.1:5000" : "https://painel-garagemvm.onrender.com");
   const TIMEOUT_MS = 45000; // o Render gratuito pode levar quase 1 min para "acordar"
   const AVISO_LENTO_MS = 4000; // depois disso avisa que o servidor está iniciando
   const PAGINA_CARRO = "meu-carro.html";
