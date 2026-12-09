@@ -73,7 +73,7 @@ PLANOS_INFO = [
 
 
 # Recursos liberados por plano. O teste grátis (30 dias) libera TUDO; depois que acaba, nada.
-RECURSOS_PRO = {"exportar_csv", "exportar_xlsx", "exportar_pdf", "imprimir_relatorio"}
+RECURSOS_PRO = {"exportar_csv", "exportar_xlsx", "exportar_pdf", "imprimir_relatorio", "assistente_ia"}
 RECURSOS_PREMIUM = RECURSOS_PRO | {"exportar_pdf_completo"}
 RECURSOS_POR_PLANO = {
     "free": RECURSOS_PREMIUM,   # durante o teste
@@ -86,6 +86,7 @@ RECURSOS_POR_PLANO = {
 PLANO_MINIMO = {
     "exportar_csv": "Pro", "exportar_xlsx": "Pro", "exportar_pdf": "Pro", "imprimir_relatorio": "Pro",
     "exportar_pdf_completo": "Premium",
+    "assistente_ia": "Pro",
 }
 
 
